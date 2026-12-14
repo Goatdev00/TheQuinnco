@@ -1,0 +1,42 @@
+---
+/** Foto en AVIF con respaldo en WebP, varios anchos y dimensiones fijas. */
+import { Picture } from 'astro:assets';
+
+interface Props {
+  src: ImageMetadata;
+  alt: string;
+  sizes: string;
+  widths?: number[];
+  quality?: number;
+  /** Para la imagen principal de la primera pantalla. */
+  eager?: boolean;
+  class?: string;
+}
+
+const {
+  src,
+  alt,
+  sizes,
+  widths = [480, 768, 1080, 1600, 2000],
+  quality = 58,
+  eager = false,
+  class: className,
+} = Astro.props;
+
+const fitting = widths.filter((w) => w < src.width);
+const list = [...fitting, Math.min(src.width, Math.max(...widths))];
+---
+
+<Picture
+  {src}
+  {alt}
+  {sizes}
+  {quality}
+  widths={[...new Set(list)]}
+  formats={['avif']}
+  fallbackFormat="webp"
+  loading={eager ? 'eager' : 'lazy'}
+  fetchpriority={eager ? 'high' : 'auto'}
+  decoding={eager ? 'sync' : 'async'}
+  class={className}
+/>

@@ -1,0 +1,142 @@
+---
+import { site } from '@/config/site';
+import { getThumbs } from '@/lib/thumbs';
+import { url } from '@/lib/url';
+import CartIsland from './cart/Cart';
+import Wordmark from './Wordmark.astro';
+
+const links = [
+  { href: url('#tienda'), label: 'Tienda' },
+  { href: url('#historia'), label: 'Historia' },
+  { href: url('#preguntas'), label: 'Preguntas' },
+];
+---
+
+<header class="cabecera" data-cabecera>
+  <a class="inicio" href={url()}>
+    <Wordmark />
+    <span class="oculto">The Quinn Co, inicio</span>
+  </a>
+  <nav aria-label="Principal">
+    <ul>
+      {links.map(({ href, label }) => (
+        <li>
+          <a href={href}>{label}</a>
+        </li>
+      ))}
+    </ul>
+  </nav>
+  <CartIsland client:load thumbs={await getThumbs()} shipping={site.shipping} />
+</header>
+
+<style>
+  .cabecera {
+    position: fixed;
+    inset: 0 0 auto;
+    z-index: 20;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    padding: 0.75rem var(--borde);
+    color: var(--cacao);
+    pointer-events: none;
+    transition: color 0.3s;
+    view-transition-name: cabecera;
+  }
+
+  .cabecera > :global(*) {
+    pointer-events: auto;
+  }
+
+  /* Al volver hacia arriba, la cabecera trae el fondo de la sección que pisa. */
+  .cabecera::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background: var(--cinta, var(--mostaza));
+    transform: translateY(-101%);
+    transition:
+      transform 0.35s var(--salida),
+      background-color 0.3s;
+  }
+
+  .cabecera[data-estado='cinta']::before {
+    transform: none;
+  }
+
+  .inicio,
+  nav {
+    transition: transform 0.35s var(--salida);
+  }
+
+  /* Al bajar solo queda el carrito. */
+  .cabecera[data-estado='oculta']:not(:focus-within) :is(.inicio, nav) {
+    transform: translateY(-5rem);
+    visibility: hidden;
+    transition:
+      transform 0.35s var(--salida),
+      visibility 0s 0.35s;
+  }
+
+  :global(html:not(.js)) .cabecera {
+    position: absolute;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .cabecera::before,
+    .inicio,
+    nav {
+      transition: none;
+    }
+  }
+
+  .cabecera[data-tono='oscuro'] {
+    color: var(--vainilla);
+  }
+
+  /* Foto oscura a la izquierda, superficie clara a la derecha. */
+  .cabecera[data-tono='mixto'] .inicio {
+    color: var(--vainilla);
+  }
+
+  .inicio {
+    display: grid;
+    place-items: center start;
+    min-height: 2.75rem;
+    min-width: 2.75rem;
+    text-decoration: none;
+    margin-right: auto;
+  }
+
+  nav {
+    display: none;
+  }
+
+  nav ul {
+    display: flex;
+    gap: 0.5rem;
+  }
+
+  nav a {
+    display: grid;
+    place-items: center;
+    min-height: 2.75rem;
+    padding-inline: 0.85rem;
+    font-weight: 700;
+    font-size: var(--t-small);
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.35em;
+  }
+
+  @media (width >= 56rem) {
+    nav {
+      display: block;
+    }
+  }
+</style>

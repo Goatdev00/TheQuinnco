@@ -1,0 +1,208 @@
+---
+import familiar from '@/assets/img/recortes/mano-familiar.webp';
+import mini from '@/assets/img/recortes/mano-mini.webp';
+import AddToCart from '@/components/AddToCart.astro';
+import Foto from '@/components/Foto.astro';
+import { claims } from '@/config/site';
+---
+
+<section class="hero mostaza" data-hero data-tono="claro">
+  <div class="escena" data-escena>
+    <div class="mano grande" data-mano="familiar">
+      <div data-entra>
+        <Foto
+          src={familiar}
+          alt="Una mano sostiene la bolsa de 300 g de The Quinn Co, cereal de quinoa sabor a chocolate"
+          sizes="(width >= 56rem) 35vw, 67vw"
+          widths={[420, 640, 880, 1080]}
+          quality={55}
+          eager
+        />
+      </div>
+    </div>
+    <div class="mano pequena" data-mano="mini">
+      <div data-entra>
+        <Foto
+          src={mini}
+          alt="Otra mano sostiene la bolsa de 50 g"
+          sizes="(width >= 56rem) 24vw, 47vw"
+          widths={[320, 480, 640, 840]}
+          quality={55}
+          eager
+        />
+      </div>
+    </div>
+
+    <canvas data-cereal aria-hidden="true"></canvas>
+
+    <h1 data-titulo>
+      <span class="linea">¿Quién dijo que</span> <span class="linea">ser saludable</span>{' '}
+      <span class="linea">tenía que ser</span>{' '}
+      <span class="linea remate" data-remate>
+        aburrido?
+      </span>
+    </h1>
+
+    <div class="compra" data-compra>
+      <p>{claims.hero}</p>
+      <AddToCart sku="combo" label="Pedir el combo" askLabel="Pedir el combo" />
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    position: relative;
+  }
+
+  /* Con movimiento, la escena se queda fija mientras salen las manos y el cereal. */
+  :global(.mueve) .hero {
+    height: calc(var(--alto) * 1.75);
+  }
+
+  .escena {
+    --col: min(89.5vw, 46svh);
+    position: sticky;
+    top: 0;
+    height: var(--alto);
+    min-height: 34rem;
+    overflow: hidden;
+    touch-action: pan-y;
+  }
+
+  h1 {
+    position: absolute;
+    z-index: 4;
+    top: max(4.6rem, 9svh);
+    left: var(--borde);
+    width: var(--col);
+    text-wrap: nowrap;
+    pointer-events: none;
+  }
+
+  /* La primera línea y el remate llenan la misma columna; solo cambia el tamaño. */
+  .linea {
+    display: block;
+    font-size: calc(var(--col) * 0.126);
+    line-height: 1.06;
+    white-space: nowrap;
+  }
+
+  .remate {
+    /* Igual con las letras sueltas que con la palabra entera. */
+    font-kerning: none;
+    font-size: calc(var(--col) * 0.181);
+    line-height: 1.04;
+  }
+
+  .mano {
+    position: absolute;
+    z-index: 1;
+    will-change: transform;
+  }
+
+  .grande {
+    width: min(68vw, 38svh);
+    left: -2.1rem;
+    top: 35svh;
+  }
+
+  .pequena {
+    width: min(47vw, 27svh);
+    right: -0.9rem;
+    top: 55svh;
+  }
+
+  .mano :global(img) {
+    width: 100%;
+    user-select: none;
+    -webkit-user-drag: none;
+  }
+
+  canvas {
+    position: absolute;
+    inset: 0;
+    z-index: 3;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .compra {
+    position: absolute;
+    z-index: 5;
+    left: var(--borde);
+    bottom: max(5.75rem, 11.5svh);
+    width: min(54vw, 17rem);
+  }
+
+  .compra p {
+    margin-bottom: 1rem;
+    font-weight: 500;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+
+  /* Pantallas anchas: las manos abrazan una columna central. */
+  @media (width >= 40rem) and (orientation: landscape) {
+    .escena {
+      --col: min(47vw, 78svh);
+    }
+
+    h1 {
+      top: 11svh;
+      left: 50%;
+      margin-left: calc(var(--col) / -2);
+      text-align: center;
+    }
+
+    .grande {
+      width: min(35vw, 62svh);
+      left: -9vw;
+      top: 25svh;
+    }
+
+    .pequena {
+      width: min(24vw, 43svh);
+      right: -1.9vw;
+      top: 42svh;
+    }
+
+    .compra {
+      left: 50%;
+      bottom: 18.5svh;
+      width: min(44vw, 34rem);
+      margin-left: calc(min(44vw, 34rem) / -2);
+      text-align: center;
+    }
+
+    .compra p {
+      max-width: none;
+      font-size: clamp(1.0625rem, 1.4vw, 1.375rem);
+    }
+  }
+
+  /* Tableta vertical */
+  @media (width >= 40rem) and (orientation: portrait) {
+    .escena {
+      --col: min(82vw, 46svh);
+    }
+  }
+
+  /* Teléfono acostado: todo cabe, botón incluido. */
+  @media (width >= 40rem) and (height < 30rem) and (orientation: landscape) {
+    .escena {
+      --col: min(47vw, 62svh);
+      min-height: 20rem;
+    }
+
+    .compra {
+      bottom: 6svh;
+    }
+
+    .compra p {
+      margin-bottom: 0.65rem;
+      font-size: 1rem;
+    }
+  }
+</style>

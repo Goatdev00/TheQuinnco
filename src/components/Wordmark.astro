@@ -1,0 +1,35 @@
+---
+/** Logotipo provisional en tipografía. Se reemplaza por el SVG oficial cuando llegue. */
+interface Props {
+  size?: string;
+}
+const { size = '1.625rem' } = Astro.props;
+---
+
+<span class="marca titular" style={`--s:${size}`} aria-hidden="true">
+  <span class="the">The</span>
+  <span class="quinn">Quinn</span>
+  <span class="co">Co</span>
+</span>
+
+<style>
+  .marca {
+    display: inline-grid;
+    font-size: var(--s);
+    line-height: 0.84;
+  }
+
+  .the,
+  .co {
+    font-size: 0.54em;
+    line-height: 1;
+  }
+
+  .the {
+    padding-left: 0.1em;
+  }
+
+  .co {
+    padding-left: 2.35em;
+  }
+</style>

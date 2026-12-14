@@ -1,0 +1,27 @@
+---
+import Legal from '@/layouts/Legal.astro';
+---
+
+<Legal
+  title="Términos de compra"
+  description="Condiciones de compra de The Quinn Co."
+  path="legal/terminos"
+  sections={[
+    { title: 'Quién vende', covers: 'Pendiente: razón social, NIT y datos de contacto.' },
+    {
+      title: 'Precios',
+      covers:
+        'Están en pesos colombianos. Pendiente: si incluyen impuestos y por cuánto tiempo se mantienen.',
+    },
+    {
+      title: 'Cómo se cierra un pedido',
+      covers:
+        'El pedido se envía por WhatsApp y queda en firme cuando la marca lo confirma por ese medio.',
+    },
+    { title: 'Pagos', covers: 'Pendiente: medios de pago aceptados.' },
+    {
+      title: 'Derecho de retracto y garantía',
+      covers: 'Pendiente: condiciones según la Ley 1480 de 2011 y cómo aplican a alimentos.',
+    },
+  ]}
+/>

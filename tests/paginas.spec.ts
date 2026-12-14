@@ -1,0 +1,157 @@
+import AxeBuilder from '@axe-core/playwright';
+import { expect, test } from '@playwright/test';
+
+const pages = [
+  './',
+  'producto/combo/',
+  'producto/familiar-300/',
+  'producto/mini-50/',
+  'producto/pack-7/',
+  'producto/scoop/',
+  'checkout/',
+  'gracias/',
+  'legal/privacidad/',
+  'legal/terminos/',
+  'legal/envios/',
+  'no-existe/',
+];
+
+for (const path of pages)
+  test(`${path} carga sin errores, sin desborde y accesible`, async ({ page }) => {
+    const problems: string[] = [];
+    page.on('pageerror', (error) => problems.push(error.message));
+    page.on('console', (message) => {
+      if (message.type() === 'error' && path !== 'no-existe/') problems.push(message.text());
+    });
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await page.goto(path);
+    await expect(page.locator('h1:visible')).toHaveCount(1);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+      page.viewportSize()?.width,
+    );
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa'])
+      .analyze();
+    expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(' | ')}`)).toEqual(
+      [],
+    );
+    expect(problems).toEqual([]);
+  });
+
+test('al bajar, las manos y el cereal salen de la portada', async ({ page }) => {
+  await page.goto('./');
+  const hand = page.locator('[data-mano="familiar"]');
+  const start = await hand.boundingBox();
+  await page.waitForTimeout(2000);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    page.viewportSize()?.width,
+  );
+  await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.72, behavior: 'instant' }));
+  await expect
+    .poll(async () => ((await hand.boundingBox())?.x ?? 0) + (start?.width ?? 0))
+    .toBeLessThan(20);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await expect
+    .poll(async () => Math.abs(((await hand.boundingBox())?.x ?? 999) - (start?.x ?? 0)))
+    .toBeLessThan(30);
+});
+
+test('«En casa» y «Contigo» no se montan sobre la foto', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'En el teléfono el titular va arriba de la foto');
+  for (const [width, height] of [
+    [1024, 768],
+    [1523, 861],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    for (const name of ['En casa', 'Contigo']) {
+      // «Contigo» empieza oculto hasta que la escena llega a él.
+      const end = await page.locator('.cc h2', { hasText: name }).evaluate((title) => {
+        const range = document.createRange();
+        range.selectNodeContents(title);
+        return range.getBoundingClientRect().right;
+      });
+      expect(end, `${name} a ${width} px`).toBeLessThan(width * 0.48);
+    }
+  }
+});
+
+test('las palabras de los titulares no se mueven al entrar', async ({ page }) => {
+  await page.goto('./');
+  await page.waitForLoadState('networkidle');
+  // Compara la posición de cada palabra dentro de su titular, cuadro a cuadro.
+  await page.evaluate(() => {
+    const titles = [...document.querySelectorAll<HTMLElement>('[data-titular]')];
+    const words = (title: HTMLElement) => {
+      const left = title.getBoundingClientRect().left;
+      const walker = document.createTreeWalker(title, NodeFilter.SHOW_TEXT);
+      const found: number[] = [];
+      for (let node = walker.nextNode(); node; node = walker.nextNode())
+        for (const match of (node.textContent ?? '').matchAll(/\S+/g)) {
+          const range = document.createRange();
+          range.setStart(node, match.index);
+          range.setEnd(node, match.index + match[0].length);
+          found.push(range.getBoundingClientRect().left - left);
+        }
+      return found;
+    };
+    const rest = titles.map(words);
+    const report = { split: new Set<number>(), moved: new Set<string>() };
+    Object.assign(window, { report });
+    const look = () => {
+      titles.forEach((title, i) => {
+        if (title.querySelector('.renglon')) report.split.add(i);
+        const now = words(title);
+        const same =
+          now.length === rest[i]?.length &&
+          now.every((x, j) => Math.abs(x - (rest[i]?.[j] ?? 0)) < 1);
+        if (!same) report.moved.add(title.textContent?.trim() ?? '');
+      });
+      requestAnimationFrame(look);
+    };
+    look();
+  });
+  const height = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < height; y += 300) {
+    await page.evaluate((top) => window.scrollTo({ top, behavior: 'instant' }), y);
+    await page.waitForTimeout(40);
+  }
+  const result = await page.evaluate(() => {
+    const { report } = window as unknown as {
+      report: { split: Set<number>; moved: Set<string> };
+    };
+    return { split: report.split.size, moved: [...report.moved] };
+  });
+  expect(result.split).toBeGreaterThan(8);
+  expect(result.moved).toEqual([]);
+});
+
+test('el botón del bowl queda sobre el cereal y baja a la tienda', async ({ page }) => {
+  await page.goto('./');
+  const button = page.getByRole('link', { name: 'Pedir mi Quinnco' });
+  await button.scrollIntoViewIfNeeded();
+  const [box, photo] = await Promise.all([
+    button.boundingBox(),
+    page.locator('.toma img').boundingBox(),
+  ]);
+  if (!box || !photo) throw new Error('Falta el botón o la foto');
+  // El cereal ocupa un círculo del 29 % del ancho de la foto, centrado en 42,7 % y 50 %.
+  const corner = Math.hypot(box.width / 2, box.height / 2);
+  expect(corner).toBeLessThan(photo.width * 0.145);
+  expect(Math.abs(box.x + box.width / 2 - (photo.x + photo.width * 0.427))).toBeLessThan(3);
+  expect(Math.abs(box.y + box.height / 2 - (photo.y + photo.height / 2))).toBeLessThan(3);
+  await button.click();
+  await expect(page).toHaveURL(/#tienda$/);
+  await expect(page.getByRole('heading', { name: 'Elige el tuyo' })).toBeInViewport();
+});
+
+test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser, baseURL }) => {
+  const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? '' });
+  const page = await context.newPage();
+  await page.goto('./');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await expect(page.getByText('Las etiquetas no las entendía nadie.')).toBeVisible();
+  await expect(page.locator('a[href^="https://wa.me/"]').first()).toBeVisible();
+  await context.close();
+});

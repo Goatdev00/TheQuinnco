@@ -1,0 +1,11 @@
+dist*/
+.astro/
+_raw/
+node_modules/
+package-lock.json
+docs/
+content/
+public/
+Notas
+playwright-report/
+test-results/

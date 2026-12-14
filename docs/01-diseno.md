@@ -1,0 +1,246 @@
+# 01 · Dirección de diseño
+
+> **Plan de la Fase 0, con los cambios posteriores marcados aquí.** Si algo no coincide, manda el código.
+>
+> - **Titular:** "¿Quién dijo que ser saludable tenía que ser aburrido?", elegido por la marca. Lo que es el producto lo dice la línea de abajo: cereal de quinoa sabor a chocolate.
+> - **Letra de los titulares:** un solo ancho (94 %), peso 800 y sin espacio negativo. Las letras apretadas y los anchos mezclados del plan se quitaron porque se veían amontonados.
+> - **Entrada del titular:** "aburrido?" salta letra por letra, una vez. Ya no se anima el ancho de la letra.
+> - **Manifiesto:** cierra con "El acto revolucionario de comer dulce sin culpa." El bowl lleva el botón "Pedir mi Quinnco", que baja a la tienda.
+> - **Hero:** al bajar, cada mano sale por su lado y se lleva el cereal que tiene cerca. Al subir, vuelven.
+> - **Cabecera:** al bajar solo queda el carrito; al subir vuelve completa, con el fondo de la sección.
+> - **En casa / Contigo:** la bolsa se calcula con la posición de dos marcas sobre las fotos, sin el plugin Flip.
+> - **Scoop:** el bowl empieza vacío y usa tres capas de una foto real, no los dibujos del hero.
+> - **Manifiesto y otros textos:** los del sitio reemplazan a los del wireframe.
+
+## La idea
+
+**Dos manos, dos tamaños, un antojo.**
+
+La portada no muestra un paquete en el centro: muestra el combo. Una mano entra por la izquierda con la bolsa que se queda en casa, otra entra por la derecha con la que va contigo, y el cereal cae entre las dos.
+
+La firma visual es **el anillo del germen**. Cuando la quinoa se abre, suelta un anillito con cola. Se ve en las fotos macro, está en el patrón del empaque y es la forma de la Q. En el sitio aparece en tres lugares y en ninguno más:
+
+1. Entre las piezas que caen en el hero.
+2. Como máscara que abre la escena "Contigo".
+3. En el contador del carrito, que es un anillo al que le falta un mordisco.
+
+## El hero construido
+
+| Móvil, 390×844 | Escritorio, 1440×900 |
+|---|---|
+| ![Hero en móvil](img/hero-movil.webp) | ![Hero en escritorio](img/hero-escritorio.webp) |
+
+## Revisión crítica: ¿serviría para cualquier granola?
+
+El primer planteamiento, sí: bolsa al centro, titular grande y hojuelas cayendo. Esto cambió:
+
+| Antes | Ahora | Por qué ya no es intercambiable |
+|---|---|---|
+| Una bolsa centrada | Dos manos con los dos tamaños | La portada es la oferta: casa + contigo |
+| Migas genéricas | Racimos de quinoa con el anillo del germen | Solo este cereal tiene esa forma |
+| Foto recortada sobre un color parecido | Página del mismo `#E9A739` que el fondo de estudio | Las manos salen del borde de la pantalla |
+| Titular que describe el producto | Una pregunta, con "aburrido?" más grande y saltando | El chiste está en la palabra: dice aburrido y se mueve |
+| El cereal tapaba el texto y el botón | Rebota en las bolsas y se apila abajo, siempre detrás del texto | Se probó en la maqueta: sin esa regla, el botón se perdía |
+
+## Paleta
+
+Medida sobre las fotos, no elegida de una carta.
+
+| Nombre | Hex | De dónde sale | Uso |
+|---|---|---|---|
+| **Mostaza** | `#E9A739` | Fondo plano de `AMBOS-TAMAÑOS` | Color dominante: hero, scoop, cierre |
+| **Cacao** | `#3D251C` | Sombra del cereal en el macro | Texto, botones, manifiesto |
+| **Canela** | `#966859` | Fondo plano de las fotos café | "En casa" |
+| **Vainilla** | `#ECECD4` | Camiseta de Aleja | Superficie clara: tienda, preguntas, checkout |
+| **Germen** | `#986435` | Anillo de la quinoa en el macro | Solo piezas dibujadas, nunca texto |
+| **Sello** | `#2A272E` | Octágono del empaque | Solo el sello |
+
+Contraste WCAG calculado:
+
+| Texto / fondo | Ratio | Permitido |
+|---|---|---|
+| Cacao / Mostaza | 6,79 | Todo |
+| Cacao / Vainilla y Vainilla / Cacao | 11,84 | Todo |
+| Mostaza / Cacao | 6,79 | Todo |
+| Blanco / Canela | 4,75 | Todo |
+| Vainilla / Canela | 3,96 | Solo titulares |
+| Blanco / Mostaza | 2,09 | **Nunca.** Solo existe dentro del empaque |
+
+La paleta cae cerca del tic "crema, serif y terracota". Se evita así: manda el mostaza pleno, la superficie clara es un amarillo frío de camiseta y no crema, y no hay serif.
+
+## Tipografía
+
+| Rol | Familia | Peso del archivo | Por qué |
+|---|---|---|---|
+| Titulares | **Anybody** variable (ancho 50–150, peso 100–900) | 56 KB | Contraformas cuadradas y mucha masa: tiene mordida. Abierta y sin apretar se lee de lejos |
+| Texto e interfaz | **Figtree** variable | 20 KB | Cercana y muy legible en tamaños pequeños, con cifras claras para precios |
+
+Ambas con licencia SIL OFL, autoalojadas, subconjunto latino. Se compararon con Bricolage Grotesque, Unbounded, Fredoka y Roboto Flex sobre el mostaza real. Fredoka se acercaba al logo, pero volvía infantil todo el sitio.
+
+| Token | Tamaño | Ancho / peso | Interlínea |
+|---|---|---|---|
+| `display` | 12,6 % y 18,1 % del ancho de la columna del hero | 94 / 800 | 1,04–1,06 |
+| `h2` | `clamp(2.375rem, 1.2rem + 5vw, 5.25rem)` | 94 / 800 | 1,02 |
+| `h3` | `clamp(1.5rem, 1.2rem + 1.4vw, 2.25rem)` | 94 / 800 | 1,1 |
+| `lead` | `clamp(1.125rem, 2.4vw, 1.5rem)` | Figtree 500 | 1,4 |
+| `body` | `1.0625rem` | Figtree 400 | 1,55 |
+| `small` | `0.9375rem` | Figtree 500 | 1,45 |
+
+Líneas de máximo 62 caracteres. Nada por debajo de 15 px. Los títulos van en minúscula natural, sin rótulos encima.
+
+## Portada en móvil (390 px)
+
+```
+┌──────────────────────────┐  ┌──────────────────────────┐  ┌──────────────────────────┐
+│ The Quinn Co   (Carrito) │  │ CACAO                    │  │ CANELA                   │
+│ Antojo                   │  │ Los cereales "fit"       │  │        ▒▒ bowl ▒▒        │
+│ que sabe                 │  │ no saben a nada.         │  │ En casa                  │
+│ a quinoa                 │  │ Las etiquetas no se      │  │ ┌──────────┐             │
+│ ▓▓▓▓▓                    │  │ entienden.               │  │ │  300 g   │ desayunos,  │
+│ ▓300g▓▓                  │  │                          │  │ │          │ yogur,      │
+│  ▓▓▓▓▓       ▒▒▒▒        │  │ Nosotros hicimos otro.   │  │ └──────────┘ antojos     │
+│            ▒50 g▒        │  │                          │  │ ── scroll ──             │
+│ Una línea   ▒▒▒▒         │  │ Un antojo no debería     │  │ MOSTAZA                  │
+│ [Pedir el combo]         │  │ convertirse en una deuda.│  │ Contigo   ┌────┐         │
+│ ●◌●●●◌●●●●◌●●            │  │            — Aleja       │  │ bolso,    │50 g│         │
+└──────────────────────────┘  └──────────────────────────┘  │ oficina   └────┘         │
+  1 · Hero                      2 · Manifiesto              │ Se acaba, se rellena.    │
+┌──────────────────────────┐  ┌──────────────────────────┐  │ [▶ Ver el combo, 29 s]   │
+│▓▓▓ macro a sangre ▓▓▓▓▓▓▓│  │ VAINILLA                 │  └──────────────────────────┘
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  │ Elige el tuyo            │    4 · En casa / Contigo
+│ Cruje porque es quinoa.  │  │ ┌────────┐               │  ┌──────────────────────────┐
+│                          │  │ │        │ ┌────┐        │  │ MOSTAZA                  │
+│ Sin azúcar añadido       │  │ │ 300 g  │ │50 g│        │  │ 2 scoops                 │
+│ Sin conservantes         │  │ │        │ │    │        │  │ Sin báscula,             │
+│ Con proteína y fibra     │  │ └────────┘ └────┘        │  │ sin adivinar.            │
+│                          │  │ Pack familiar   $38.000  │  │        ◯── scoop         │
+│ ⬡ Contiene edulcorantes  │  │ [Agregar al carrito]     │  │     ╲▒▒▒▒▒▒╱  bowl       │
+│   Te lo decimos de       │  │ Baby pack        $9.500  │  │ [Servir un scoop]        │
+│   frente: de ahí viene   │  │ [Agregar al carrito]     │  │ 1 de 2                   │
+│   el dulce.              │  │ ▯▯▯▯▯▯▯ Pack 7 · $59.800 │  │ Scoop medidor $4.000     │
+└──────────────────────────┘  │ ▯▮ Combo · por WhatsApp  │  │ [Agregar al carrito]     │
+  3 · El cereal               └──────────────────────────┘  └──────────────────────────┘
+                                5 · Tienda                    6 · Scoop
+┌──────────────────────────┐  ┌──────────────────────────┐  ┌──────────────────────────┐
+│▓▓ Aleja, foto a sangre ▓▓│  │ CACAO                    │  │ VAINILLA                 │
+│▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│  │ Lo probaron              │  │ Preguntas                │
+│ Empezó con un bowl       │  │ ┌─────┐┌──────────┐      │  │ ¿Cuánto es una porción? +│
+│ de cereal de chocolate   │  │ │     ││          │      │  │ ¿Con qué lo como?       +│
+│                          │  │ └─────┘└──────────┘ →    │  │ ¿Tiene azúcar?          +│
+│ Texto de la historia     │  │ [❚❚ Pausar]              │  ├──────────────────────────┤
+│                          │  │                          │  │ MOSTAZA                  │
+│ "Un antojo no debería    │  │ Síguenos en Instagram    │  │ Comer rico y cuidarnos   │
+│  convertirse…"           │  │                          │  │ no deberían ser enemigos │
+└──────────────────────────┘  └──────────────────────────┘  │ [Pedir el combo]         │
+  7 · Historia                  8 · Comunidad               └──────────────────────────┘
+                                                              9 · Preguntas, 10 · Cierre
+```
+
+Los textos del wireframe son borrador. Si aparece `content/copy-actual.md`, manda ese archivo.
+
+## Portada en escritorio (1440 px)
+
+```
+1 · HERO ─────────────────────────────────────────────────────────────────────────
+│ The Quinn Co                                                        (Carrito 0) │
+│                              Antojo                                             │
+│ ▓▓▓▓▓▓                      que sabe                                            │
+│ ▓300 g ▓▓                   a quinoa                                ▒▒▒▒▒       │
+│ ▓▓▓▓▓▓▓▓                                                           ▒50 g▒       │
+│  ▓▓▓▓▓▓            Una línea  ·  [Pedir el combo]                    ▒▒▒▒       │
+│ ●◌●●   ●●◌●●●●●◌●●●●●●●●◌●●●●●●◌●●●●●●●●●●●●◌●●●●●●●●●●●●●●●◌●●●●●●    ●●      │
+
+2 · MANIFIESTO (cacao)                    3 · EL CEREAL
+│ Los cereales "fit" no saben      │      │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ Cruje porque    │
+│ a nada. Las etiquetas no         │      │▓▓ macro, 62 % ▓▓▓▓│ es quinoa.      │
+│ se entienden.                    │      │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ promesa         │
+│        Un antojo no debería      │      │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ ⬡ sello         │
+│        convertirse en una deuda. │      │     cuchara ▓▓▓▓▓▓ (se monta encima)  │
+
+4 · EN CASA / CONTIGO (fijada, 150 % del alto)
+│ CANELA                           ◯ MOSTAZA                                     │
+│ En casa            ┌─────────┐ ←  → ┌────┐            Contigo                  │
+│ desayunos, yogur   │  300 g  │  ◯   │50 g│            bolso, oficina           │
+
+5 · TIENDA (vainilla): una repisa, todo apoyado en la misma línea de base
+│ Elige el tuyo                                                                   │
+│  ┌────────┐                                     ┌────────┐                      │
+│  │        │    ┌────┐     ┌────┐┐┐┐┐┐┐          │        │┌────┐                │
+│  │ 300 g  │    │50 g│     │ ×7 │││││││          │ 300 g  ││50 g│    ◯──         │
+│ ─┴────────┴────┴────┴─────┴────┴┴┴┴┴┴──────────┴────────┴┴────┴──────────────── │
+│  Familiar      Baby       Pack 7 días           Combo              Scoop        │
+│  $38.000       $9.500     $59.800               Por WhatsApp       $4.000       │
+
+6 · SCOOP           7 · HISTORIA                        8 · COMUNIDAD
+│ bowl  │ 2 scoops │ ▓▓ Aleja ▓▓ │ texto, 62 caracteres │ ▓▓▓ │▓▓▓▓▓│ ▓▓ │▓▓▓▓│▓▓▓ │
+```
+
+**La tienda es una repisa, no una rejilla.** Los productos comparten línea de base y escala: la mini mide el 52 % de la grande, medido en la foto `9O4A8230`. En móvil se conserva la misma regla, en dos filas.
+
+## Ficha de producto
+
+```
+Móvil                                  Escritorio
+┌──────────────────────────┐           │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ Pack familiar            │
+│▓▓▓ foto a sangre ▓▓▓▓▓▓▓▓│           │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ $38.000 · 300 g          │
+│ Pack familiar     $38.000│           │▓▓▓▓▓▓ foto ▓▓▓▓▓▓▓│ 10 porciones de 30 g     │
+│ 300 g, 10 porciones      │           │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ [– 1 +] [Agregar]        │
+│ ⬡ Contiene edulcorantes  │           │▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓▓│ ⬡ Contiene edulcorantes  │
+│ Formas de comerlo        │           │ más fotos         │ ☐ Súmale el scoop $4.000 │
+├──────────────────────────┤
+│ [– 1 +] [Agregar al carrito]  ← fija │
+```
+
+"10 porciones" sale de dividir 300 g entre los 30 g de una porción. El cálculo vive en el catálogo.
+
+## Storyboard 1 · Hero "crunch"
+
+| Tiempo | Qué pasa |
+|---|---|
+| 0 ms | El HTML ya muestra titular, bolsas y botón. Nada depende de JS |
+| 0–450 ms | Las manos entran 24 px desde su borde |
+| 350–1500 ms | "aburrido?" salta letra por letra y vuelve a su sitio |
+| 600–1400 ms | Cae el cereal. Rebota en el borde de las bolsas y se apila abajo |
+| Después | Las piezas duermen. Despiertan al arrastrarlas o con un scroll brusco, que las sacude hacia arriba |
+| Al salir | Pausa total del motor y del canvas |
+
+- **Piezas:** 38 en móvil y 105 en escritorio, dentro de tus máximos (40 y 120). Dibujadas una vez como sprites; 4 de cada 5 son racimos y 1 es anillo.
+- **Por qué procedurales:** probé recortarlas de las fotos. Los racimos sueltos miden 130 px o menos y quedan con huecos y bordes rotos.
+- **Arrastre:** solo sobre las piezas. El gesto vertical siempre hace scroll.
+- **Movimiento reducido:** la misma composición con el cereal ya apilado, como imagen fija.
+
+## Storyboard 2 · En casa / Contigo
+
+Escena fijada de 150 % del alto de pantalla.
+
+| Scroll | Qué pasa |
+|---|---|
+| 0–25 % | Canela. La bolsa de 300 g en dos manos, bowl arriba. "En casa" |
+| 25–60 % | La bolsa baja de tamaño al 52 % con Flip y, en el cruce, se convierte en la de 50 g |
+| 35–75 % | Un **anillo** nace detrás de la bolsa y se abre hasta cubrir la pantalla: adentro es mostaza |
+| 75–100 % | La mini sale del bolso blanco. "Contigo". Aparece "Se acaba, se rellena" |
+
+- El anillo se hace escalando una capa con `transform`, no con `clip-path`.
+- **Movimiento reducido o sin JS:** dos bloques apilados, uno canela y otro mostaza, con las mismas fotos y textos.
+
+## Storyboard 3 · Scoop
+
+| Toque | Bowl | Texto |
+|---|---|---|
+| 0 | Yogur | "Sirve el primero" |
+| 1 | Medio lleno | "1 scoop" |
+| 2 | Lleno, el scoop descansa al lado | **"30 g, una porción"** · "Sin báscula, sin adivinar." |
+| 3 | Se vacía y vuelve a empezar | El botón dice "Servir otro bowl" |
+
+- Es un `<button>` normal: funciona con teclado y anuncia el resultado con `aria-live`.
+- El cereal son los mismos sprites del hero, animados con GSAP. No carga Matter.js otra vez.
+
+## Microinteracciones
+
+| Elemento | Comportamiento |
+|---|---|
+| Agregar al carrito | La bolsa vuela al contador, que pierde un mordisco y se recompone |
+| Botón principal | Magnético solo con puntero fino |
+| Marquesina | "Crunch que te cuida" cambia de velocidad con el scroll. Lleva botón de pausa |
+| Tienda y ficha | La foto se transforma entre páginas con `view-transition-name` |
+| Titulares | Se revelan por líneas, una vez. Solo titulares |

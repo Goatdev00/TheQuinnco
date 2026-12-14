@@ -1,0 +1,57 @@
+---
+/** Video corto sin audio: solo se descarga y se reproduce cerca de la pantalla, y se puede pausar. */
+import { Image } from 'astro:assets';
+import { url } from '@/lib/url';
+
+interface Props {
+  name: string;
+  poster: ImageMetadata;
+  /** Qué se ve, para quien no puede verlo. */
+  label: string;
+  class?: string;
+}
+const { name, poster, label, class: className } = Astro.props;
+---
+
+<div class:list={['loop', className]} data-loop={url(`media/${name}.mp4`)}>
+  <Image src={poster} alt={label} width={720} height={1280} quality={70} />
+  <video
+    muted
+    playsinline
+    loop
+    preload="none"
+    width="720"
+    height="1280"
+    aria-hidden="true"
+    tabindex="-1"
+  ></video>
+  <button type="button" class="media-control" data-pausa hidden>
+    Pausar
+  </button>
+</div>
+
+<style>
+  .loop {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+    aspect-ratio: 9 / 16;
+  }
+
+  .loop > :global(img),
+  video {
+    grid-area: 1 / 1;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  video {
+    opacity: 0;
+    transition: opacity 0.3s;
+  }
+
+  .loop:global(.activo) video {
+    opacity: 1;
+  }
+</style>

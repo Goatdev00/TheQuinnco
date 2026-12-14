@@ -1,0 +1,251 @@
+@layer components {
+  .carrito-boton {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    min-height: 2.75rem;
+    padding: 0.2rem 0.35rem 0.2rem 1.1rem;
+    border-radius: 999px;
+    background: var(--cacao);
+    color: var(--vainilla);
+    font-weight: 700;
+    font-size: var(--t-small);
+    text-decoration: none;
+    transition:
+      background-color 0.3s,
+      color 0.3s;
+  }
+
+  [data-tono='oscuro'] .carrito-boton {
+    background: var(--mostaza);
+    color: var(--cacao);
+  }
+
+  .anillo {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+  }
+
+  .anillo svg {
+    position: absolute;
+    inset: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 3.5;
+    stroke-linecap: round;
+  }
+
+  .anillo b {
+    font-size: 0.875rem;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .anillo.muerde svg {
+    animation: muerde 0.7s var(--salida);
+  }
+
+  .anillo.muerde b {
+    animation: salta 0.5s var(--salida);
+  }
+
+  @keyframes muerde {
+    0% {
+      transform: rotate(0) scale(1);
+    }
+    30% {
+      transform: rotate(-70deg) scale(0.78);
+    }
+    100% {
+      transform: rotate(360deg) scale(1);
+    }
+  }
+
+  @keyframes salta {
+    0% {
+      transform: scale(1);
+    }
+    35% {
+      transform: scale(1.5);
+    }
+    100% {
+      transform: scale(1);
+    }
+  }
+
+  .carrito {
+    position: fixed;
+    inset: 0 0 0 auto;
+    width: min(29rem, 100vw);
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 0;
+    border: 0;
+    overflow: hidden;
+  }
+
+  .carrito::backdrop {
+    background: rgb(61 37 28 / 60%);
+  }
+
+  .mueve .carrito[open] {
+    animation: entra 0.45s var(--salida);
+  }
+
+  .mueve .carrito[open]::backdrop {
+    animation: aclara 0.3s;
+  }
+
+  @keyframes entra {
+    from {
+      transform: translateX(100%);
+    }
+  }
+
+  @keyframes aclara {
+    from {
+      opacity: 0;
+    }
+  }
+
+  .carrito-caja {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    overflow-y: auto;
+    padding: 1.25rem;
+  }
+
+  .carrito header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+
+  .carrito h2 {
+    font-size: 2rem;
+  }
+
+  .carrito .cerrar,
+  .carrito .quitar,
+  .carrito .sumale button {
+    min-height: 2.75rem;
+    font-weight: 700;
+    font-size: var(--t-small);
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .carrito .cerrar {
+    padding-inline: 0.5rem;
+    margin-right: -0.5rem;
+  }
+
+  .vacio {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    margin-block: auto;
+  }
+
+  .lineas li {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr auto;
+    gap: 0.25rem 1rem;
+    align-items: center;
+    padding-block: 1rem;
+    border-top: 2px solid var(--cacao);
+  }
+
+  .lineas img,
+  .sumale img {
+    grid-row: 1 / 3;
+    width: 4.5rem;
+    height: 4.5rem;
+    object-fit: contain;
+  }
+
+  .lineas .detalle {
+    display: grid;
+    line-height: 1.3;
+  }
+
+  .lineas .detalle span {
+    font-size: var(--t-small);
+  }
+
+  .cantidad {
+    display: inline-flex;
+    align-items: center;
+    width: max-content;
+    border: 2px solid var(--cacao);
+    border-radius: 999px;
+  }
+
+  .cantidad button {
+    width: 2.75rem;
+    height: 2.75rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    line-height: 1;
+    border-radius: 999px;
+  }
+
+  .cantidad button:disabled {
+    opacity: 0.35;
+  }
+
+  .cantidad output {
+    min-width: 1.5rem;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .lineas .quitar {
+    justify-self: end;
+  }
+
+  .sumale {
+    display: grid;
+    grid-template-columns: 4.5rem 1fr;
+    gap: 0 1rem;
+    align-items: center;
+    margin-top: 0.5rem;
+    padding: 1rem;
+    background: var(--mostaza);
+    border-radius: 1.25rem;
+    line-height: 1.35;
+  }
+
+  .sumale button {
+    justify-self: start;
+  }
+
+  .carrito footer {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: auto;
+    padding-top: 1.5rem;
+  }
+
+  .carrito .total {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    max-width: none;
+    font-weight: 700;
+  }
+
+  .carrito .total .precio {
+    font-size: 1.5rem;
+  }
+
+  .carrito .envio {
+    font-size: var(--t-small);
+  }
+}

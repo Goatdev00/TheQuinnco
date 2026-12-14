@@ -1,0 +1,129 @@
+---
+import Base from '@/layouts/Base.astro';
+import { url } from '@/lib/url';
+---
+
+<Base
+  title="Pedido listo"
+  description="Tu pedido está listo para enviar por WhatsApp."
+  path="gracias"
+  noindex
+>
+  <div class="ancho pagina" data-tono="claro" data-gracias>
+    <div data-hay hidden>
+      <h1>Falta un toque: envíalo.</h1>
+      <p class="lead">
+        Tu pedido <strong data-codigo></strong> ya está escrito en WhatsApp. Envía el mensaje y por
+        ahí te confirmamos el envío y el pago.
+      </p>
+      <a class="boton" data-enviar href={url()} rel="noopener">
+        Abrir WhatsApp
+      </a>
+      <div class="recibo">
+        <ul data-lineas></ul>
+        <p class="total">
+          <span>Total</span>
+          <span class="precio" data-total></span>
+        </p>
+      </div>
+      <a class="enlace" href={url()}>
+        Volver al inicio
+      </a>
+    </div>
+    <div data-no-hay>
+      <h1>No hay un pedido abierto.</h1>
+      <p class="lead">Si acabas de pedir, búscalo en tu chat de WhatsApp con nosotros.</p>
+      <a class="boton" href={url('#tienda')}>
+        Ver la tienda
+      </a>
+    </div>
+  </div>
+</Base>
+
+<script>
+  import { track } from '@/lib/analytics';
+  import { clearCart } from '@/lib/cart';
+  import { formatCOP } from '@/lib/money';
+  import { loadOrder, orderMessage } from '@/lib/order';
+  import { whatsappLink } from '@/lib/whatsapp';
+
+  const root = document.querySelector('[data-gracias]');
+  const order = loadOrder();
+  const link = order && whatsappLink(orderMessage(order));
+
+  if (root && order && link) {
+    const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`);
+    const here = find('hay');
+    const none = find('no-hay');
+    if (here) here.hidden = false;
+    if (none) none.hidden = true;
+
+    const code = find('codigo');
+    if (code) code.textContent = order.code;
+    const total = find('total');
+    if (total) total.textContent = formatCOP(order.total);
+    find('lineas')?.replaceChildren(
+      ...order.lines.map((line) => {
+        const item = document.createElement('li');
+        const name = document.createElement('span');
+        const price = document.createElement('span');
+        name.textContent = `${line.quantity} × ${line.name} (${line.size})`;
+        price.textContent = formatCOP(line.subtotal);
+        price.className = 'precio';
+        item.append(name, price);
+        return item;
+      }),
+    );
+    find('enviar')?.setAttribute('href', link);
+
+    // Se abre solo la primera vez. Recargar o volver atrás no lo repite.
+    const key = `tqc:enviado:${order.code}`;
+    if (!sessionStorage.getItem(key)) {
+      sessionStorage.setItem(key, '1');
+      track('order_sent', { code: order.code, total: order.total });
+      clearCart();
+      window.location.href = link;
+    }
+  }
+</script>
+
+<style>
+  .pagina {
+    display: grid;
+    align-content: center;
+    min-height: 100svh;
+    padding-block: 7rem 5rem;
+  }
+
+  .pagina > div:not([hidden]) {
+    display: grid;
+    gap: 1.5rem;
+    justify-items: start;
+    max-width: 40rem;
+  }
+
+  h1 {
+    font-size: clamp(2.75rem, 1.4rem + 5.5vw, 5.5rem);
+  }
+
+  .recibo {
+    width: 100%;
+    margin-top: 1rem;
+    border-top: 3px solid var(--cacao);
+  }
+
+  .recibo :global(li),
+  .total {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    max-width: none;
+    padding-block: 0.75rem;
+    border-bottom: 2px solid var(--cacao);
+  }
+
+  .total {
+    font-weight: 700;
+    font-size: 1.25rem;
+  }
+</style>

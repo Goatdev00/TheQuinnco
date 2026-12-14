@@ -1,0 +1,70 @@
+---
+/** Video con voz: carga al tocar y va acompañado de su transcripción. */
+import { Image } from 'astro:assets';
+import { url } from '@/lib/url';
+
+interface Props {
+  name: string;
+  poster: ImageMetadata;
+  /** Texto del botón, con la duración. */
+  action: string;
+  alt: string;
+  transcript: string;
+}
+const { name, poster, action, alt, transcript } = Astro.props;
+---
+
+<figure class="voz">
+  <div class="marco" data-voz={url(`media/${name}.mp4`)}>
+    <Image src={poster} {alt} width={720} height={1280} quality={72} />
+    <button type="button" class="boton claro">
+      <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+        <path d="M3 1.5v13l11-6.5z" fill="currentColor"></path>
+      </svg>
+      {action}
+    </button>
+  </div>
+  <figcaption>
+    <details>
+      <summary>Leer lo que dice el video</summary>
+      <p>{transcript}</p>
+    </details>
+  </figcaption>
+</figure>
+
+<style>
+  .marco {
+    position: relative;
+    aspect-ratio: 9 / 16;
+    overflow: hidden;
+    border-radius: clamp(1.25rem, 3vw, 2rem);
+    background: var(--cacao);
+  }
+
+  .marco > :global(img),
+  .marco > :global(video) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .marco .boton {
+    position: absolute;
+    left: 1rem;
+    right: 1rem;
+    bottom: 1rem;
+  }
+
+  summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    margin-top: 0.5rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+    cursor: pointer;
+  }
+</style>

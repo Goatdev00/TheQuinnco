@@ -1,0 +1,19 @@
+---
+import { site } from '@/config/site';
+import Legal from '@/layouts/Legal.astro';
+---
+
+<Legal
+  title="Envíos y cambios"
+  description="Cómo se envían los pedidos de The Quinn Co y qué pasa si algo llega mal."
+  path="legal/envios"
+  sections={[
+    { title: 'Cobertura', covers: 'Pendiente: ciudades y municipios.' },
+    {
+      title: 'Costo y tiempo',
+      covers: `${site.shipping} Pendiente: tarifas y tiempos de entrega.`,
+    },
+    { title: 'Si algo llega mal', covers: 'Pendiente: plazo y forma de reportarlo.' },
+    { title: 'Cambios y devoluciones', covers: 'Pendiente: condiciones.' },
+  ]}
+/>

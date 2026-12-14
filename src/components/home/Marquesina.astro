@@ -1,0 +1,87 @@
+---
+const copies = Array.from({ length: 6 });
+---
+
+<section
+  class="marquesina cacao"
+  aria-label="Crunch que te cuida"
+  data-marquesina
+  data-tono="oscuro"
+>
+  <div class="ventana" aria-hidden="true">
+    <div class="tira" data-tira>
+      {copies.map(() => (
+        <span class="titular">Crunch que te cuida</span>
+      ))}
+    </div>
+  </div>
+  <button
+    type="button"
+    class="pausa"
+    data-pausa
+    aria-label="Pausar la frase en movimiento"
+  ></button>
+</section>
+
+<style>
+  .marquesina {
+    display: flex;
+    align-items: center;
+    padding-block: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .ventana {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .tira {
+    display: flex;
+    width: max-content;
+    will-change: transform;
+  }
+
+  .tira span {
+    padding-right: 0.45em;
+    font-size: clamp(2.5rem, 8vw, 6.5rem);
+    line-height: 1.2;
+    white-space: nowrap;
+    color: var(--mostaza);
+  }
+
+  .tira span:nth-child(even) {
+    color: var(--vainilla);
+  }
+
+  .pausa {
+    display: none;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    margin-inline: 0.75rem;
+    border-radius: 50%;
+    background: var(--vainilla);
+  }
+
+  .pausa::before {
+    content: '';
+    width: 0.8rem;
+    height: 0.95rem;
+    border: solid var(--cacao);
+    border-width: 0 0.27rem;
+  }
+
+  .pausa:global([data-quieta])::before {
+    border-color: transparent transparent transparent var(--cacao);
+    border-width: 0.5rem 0 0.5rem 0.8rem;
+    width: 0;
+    height: 0;
+    margin-left: 0.2rem;
+  }
+
+  :global(.mueve) .pausa {
+    display: grid;
+  }
+</style>

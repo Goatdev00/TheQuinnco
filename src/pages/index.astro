@@ -1,0 +1,37 @@
+---
+import Casa from '@/components/home/CasaContigo.astro';
+import Cereal from '@/components/home/Cereal.astro';
+import Cierre from '@/components/home/Cierre.astro';
+import Combo from '@/components/home/Combo.astro';
+import Comunidad from '@/components/home/Comunidad.astro';
+import Hero from '@/components/home/Hero.astro';
+import Historia from '@/components/home/Historia.astro';
+import Manifiesto from '@/components/home/Manifiesto.astro';
+import Marquesina from '@/components/home/Marquesina.astro';
+import Preguntas from '@/components/home/Preguntas.astro';
+import Scoop from '@/components/home/Scoop.astro';
+import Tienda from '@/components/home/Tienda.astro';
+import { claims } from '@/config/site';
+import Base from '@/layouts/Base.astro';
+import { organization } from '@/lib/schema';
+---
+
+<Base
+  title="The Quinn Co: cereal de quinoa sabor a chocolate"
+  description={claims.description}
+  path=""
+  jsonLd={organization()}
+>
+  <Hero />
+  <Manifiesto />
+  <Cereal />
+  <Marquesina />
+  <Casa />
+  <Combo />
+  <Tienda />
+  <Scoop />
+  <Historia />
+  <Comunidad />
+  <Preguntas />
+  <Cierre />
+</Base>

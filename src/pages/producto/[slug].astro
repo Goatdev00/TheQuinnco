@@ -1,0 +1,534 @@
+---
+import posterMini from '@/assets/img/poster-mini-loop.webp';
+import posterScoop from '@/assets/img/poster-scoop.webp';
+import AddToCart from '@/components/AddToCart.astro';
+import Foto from '@/components/Foto.astro';
+import LoopVideo from '@/components/LoopVideo.astro';
+import Sello from '@/components/Sello.astro';
+import VozVideo from '@/components/VozVideo.astro';
+import { claims, site } from '@/config/site';
+import { gallery } from '@/data/gallery';
+import {
+  getProduct,
+  MAX_QUANTITY,
+  PORTION_GRAMS,
+  portions,
+  products,
+  savings,
+  type Sku,
+} from '@/data/products';
+import { scoopTranscript } from '@/data/transcripts';
+import Base from '@/layouts/Base.astro';
+import { formatCOP } from '@/lib/money';
+import { productSchema } from '@/lib/schema';
+import { url } from '@/lib/url';
+import { cutouts } from '@/lib/thumbs';
+
+export const getStaticPaths = () =>
+  products.map((product) => ({ params: { slug: product.sku }, props: { sku: product.sku } }));
+
+interface Props {
+  sku: Sku;
+}
+
+const { sku } = Astro.props;
+const product = getProduct(sku);
+const [main, ...rest] = gallery[sku];
+if (!main) throw new Error(`Falta la foto principal de ${sku}`);
+
+const saved = savings(product);
+const count = portions(product);
+const isFood = product.grams !== null;
+const scoop = getProduct('scoop');
+const others = products.filter((p) => p.sku !== sku).slice(0, 3);
+const path = `producto/${sku}`;
+const sells = product.price !== null;
+---
+
+<Base
+  title={`${product.name}, ${product.size}`}
+  description={
+    isFood
+      ? `${product.name} (${product.size}) de cereal de quinoa sabor a chocolate. ${claims.short}`
+      : product.description
+  }
+  {path}
+  surface="vainilla"
+  theme="#ececd4"
+  image={main.src}
+  jsonLd={productSchema(product, new URL(main.src.src, Astro.site).href)}
+>
+  <article class="producto" data-ver={sku}>
+    <div class="fotos" data-tono="claro" data-tono-ancho={sku === 'pack-7' ? 'mixto' : undefined}>
+      <div class="principal" style={`view-transition-name:producto-${sku}`}>
+        <Foto src={main.src} alt={main.alt} sizes="(width >= 56rem) 54vw, 100vw" eager />
+      </div>
+    </div>
+
+    <div class="info">
+      <p class="volver">
+        <a class="enlace" href={url('#tienda')}>
+          Volver a la tienda
+        </a>
+      </p>
+      <h1>{product.name}</h1>
+      <p class="size">{product.size}</p>
+
+      <p class="valor">
+        {product.price === null ? (
+          <span>El precio te lo confirmamos por WhatsApp.</span>
+        ) : (
+          <span class="precio">{formatCOP(product.price)}</span>
+        )}
+        {saved && (
+          <span class="ahorro">Ahorras {formatCOP(saved)} frente a comprarlas sueltas</span>
+        )}
+      </p>
+
+      <p class="lead">{product.description}</p>
+
+      <div class="comprar" data-comprar>
+        {sells && (
+          <div class="cantidad" role="group" aria-label="Cantidad">
+            <button type="button" data-paso="-1" aria-label="Quitar uno">
+              −
+            </button>
+            <output id="cantidad" data-max={MAX_QUANTITY}>
+              1
+            </output>
+            <button type="button" data-paso="1" aria-label="Agregar uno">
+              +
+            </button>
+          </div>
+        )}
+        <AddToCart {sku} quantityFrom="cantidad" />
+      </div>
+      <p class="envio">{site.shipping}</p>
+
+      {isFood && (
+        <>
+          <ul class="datos titular">
+            {claims.list.map((claim) => (
+              <li>{claim}</li>
+            ))}
+            {count !== null && count > 1 && (
+              <li>
+                {count} porciones de {PORTION_GRAMS}&nbsp;g
+              </li>
+            )}
+          </ul>
+          <div class="aviso">
+            <Sello />
+            <p>
+              Sin azúcar añadido no quiere decir sin dulce: lleva edulcorantes, y por eso la bolsa
+              tiene este sello al frente.
+            </p>
+          </div>
+        </>
+      )}
+
+      {sku === 'combo' && (
+        <p class="nota">
+          Trae una bolsa de 300&nbsp;g y una de 50&nbsp;g. El scoop se vende aparte, por{' '}
+          {formatCOP(scoop.price ?? 0)}.
+        </p>
+      )}
+
+      {isFood && sku !== 'combo' && (
+        <div class="extra">
+          <Foto src={cutouts.scoop} alt="" sizes="7rem" widths={[120, 240]} />
+          <p>
+            <strong>Súmale el scoop.</strong> Dos scoops son una porción.
+          </p>
+          <AddToCart sku="scoop" label={`Agregar scoop, ${formatCOP(scoop.price ?? 0)}`} />
+        </div>
+      )}
+    </div>
+  </article>
+
+  <section class="mas" aria-label="Más fotos" data-tono="claro">
+    {rest.map(({ src, alt }, i) => (
+      <div class={`foto f${i}`}>
+        <Foto {src} {alt} sizes="(width >= 56rem) 50vw, 88vw" widths={[480, 768, 1080, 1600]} />
+      </div>
+    ))}
+    {(sku === 'mini-50' || sku === 'pack-7') && (
+      <LoopVideo
+        name="mini-loop"
+        poster={posterMini}
+        label="La bolsa de 50 g en la ciudad, dentro del bolso y camino a la boca"
+        class="foto video"
+      />
+    )}
+    {sku === 'scoop' && (
+      <div class="video">
+        <VozVideo
+          name="scoop"
+          poster={posterScoop}
+          action="Ver el scoop, 22 segundos"
+          alt="El scoop saca cereal de un frasco de vidrio"
+          transcript={scoopTranscript}
+        />
+      </div>
+    )}
+    {isFood && (
+      <div class="formas">
+        <h2 data-titular>Cómo se come</h2>
+        <ul>
+          <li>Con leche, al desayuno.</li>
+          <li>Encima del yogur, con fruta.</li>
+          <li>Solo, directo de la bolsa.</li>
+        </ul>
+      </div>
+    )}
+  </section>
+
+  <section class="otros" aria-labelledby="otros-titulo" data-tono="claro">
+    <div class="ancho">
+      <h2 id="otros-titulo">También está</h2>
+      <ul>
+        {others.map((other) => (
+          <li>
+            <a href={url(`producto/${other.sku}`)}>
+              <span class="recorte">
+                <Foto src={cutouts[other.sku]} alt="" sizes="12rem" widths={[200, 400]} />
+              </span>
+              <strong>{other.name}</strong>
+              <span>{other.price === null ? other.size : formatCOP(other.price)}</span>
+            </a>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <div class="barra" data-barra>
+    <p>
+      <strong>{product.name}</strong>
+      <span>{product.price === null ? product.size : formatCOP(product.price)}</span>
+    </p>
+    <AddToCart
+      {sku}
+      label="Agregar al carrito"
+      askLabel="Pedir por WhatsApp"
+      quantityFrom="cantidad"
+    />
+  </div>
+</Base>
+
+<style>
+  /* En el teléfono la cabecera va sobre la superficie clara: el café del logo
+     se perdería encima de las fotos oscuras. */
+  .fotos {
+    padding-top: 4.75rem;
+  }
+
+  .principal {
+    overflow: hidden;
+  }
+
+  .principal :global(img) {
+    width: 100%;
+    height: clamp(24rem, 112vw, 40rem);
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  .info {
+    padding: 1.25rem var(--borde) 0;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 1.3rem + 5vw, 5rem);
+    max-width: 11ch;
+  }
+
+  .size {
+    margin-top: 0.75rem;
+    font-weight: 600;
+    font-size: 1.25rem;
+  }
+
+  .valor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0 1rem;
+    margin-block: 0.5rem 1.25rem;
+    font-weight: 600;
+  }
+
+  .valor .precio {
+    font-size: 2rem;
+    font-weight: 800;
+  }
+
+  .comprar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    align-items: center;
+    margin-top: 1.75rem;
+  }
+
+  .comprar :global(.boton) {
+    flex: 1 1 12rem;
+  }
+
+  .cantidad {
+    display: inline-flex;
+    align-items: center;
+    border: 3px solid var(--cacao);
+    border-radius: 999px;
+  }
+
+  .cantidad button {
+    width: 3.1rem;
+    height: 3.1rem;
+    border-radius: 999px;
+    font-size: 1.375rem;
+    font-weight: 700;
+    line-height: 1;
+  }
+
+  .cantidad output {
+    min-width: 1.75rem;
+    text-align: center;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .envio {
+    margin-top: 0.75rem;
+    font-size: var(--t-small);
+  }
+
+  .datos {
+    margin-top: 2.5rem;
+    font-size: 1.375rem;
+    line-height: 1.15;
+  }
+
+  .datos li {
+    padding-block: 0.6em;
+    border-top: 3px solid var(--cacao);
+  }
+
+  .datos li:last-child {
+    border-bottom: 3px solid var(--cacao);
+  }
+
+  .aviso {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 1.5rem;
+  }
+
+  .nota {
+    margin-top: 1.5rem;
+    font-weight: 600;
+  }
+
+  .extra {
+    display: grid;
+    grid-template-columns: 6rem 1fr;
+    gap: 0.75rem 1.25rem;
+    align-items: center;
+    margin-top: 2.5rem;
+    padding: 1.25rem;
+    border-radius: 1.5rem;
+    background: var(--mostaza);
+  }
+
+  .extra :global(.boton) {
+    grid-column: 1 / -1;
+    min-height: 3rem;
+  }
+
+  .mas {
+    display: grid;
+    gap: 1rem;
+    padding: var(--aire) 0;
+  }
+
+  .mas .foto {
+    width: 88vw;
+  }
+
+  .mas .f1 {
+    margin-left: auto;
+    width: 74vw;
+  }
+
+  .mas :global(img) {
+    width: 100%;
+  }
+
+  .mas :global(.video) {
+    width: 62vw;
+    margin-inline: var(--borde) auto;
+  }
+
+  .formas {
+    padding: 2rem var(--borde);
+  }
+
+  .formas h2 {
+    font-size: clamp(2.5rem, 1.3rem + 4.6vw, 5rem);
+  }
+
+  .formas ul {
+    margin-top: 1.5rem;
+    font-size: var(--t-lead);
+    font-weight: 600;
+  }
+
+  .formas li {
+    padding-block: 0.3em;
+  }
+
+  .otros {
+    padding-bottom: calc(var(--aire) + 4rem);
+  }
+
+  .otros h2 {
+    font-size: var(--t-h3);
+    margin-bottom: 1.5rem;
+  }
+
+  .otros ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem;
+    align-items: end;
+  }
+
+  .otros a {
+    display: grid;
+    text-decoration: none;
+    line-height: 1.3;
+  }
+
+  .otros a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  .recorte {
+    display: grid;
+    align-items: end;
+    height: clamp(7rem, 30vw, 14rem);
+    margin-bottom: 0.75rem;
+    border-bottom: 4px solid var(--cacao);
+  }
+
+  .recorte :global(img) {
+    width: auto;
+    height: auto;
+    max-height: clamp(7rem, 30vw, 14rem);
+  }
+
+  /* Barra de compra: aparece cuando el botón principal sale de la pantalla. */
+  .barra {
+    position: fixed;
+    inset: auto 0 0;
+    z-index: 15;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem var(--borde) calc(0.75rem + env(safe-area-inset-bottom));
+    background: var(--cacao);
+    color: var(--vainilla);
+    transition:
+      transform 0.4s var(--salida),
+      visibility 0.4s;
+  }
+
+  .barra:global([data-oculta]) {
+    transform: translateY(110%);
+    visibility: hidden;
+  }
+
+  .barra p {
+    display: grid;
+    font-size: var(--t-small);
+    line-height: 1.3;
+  }
+
+  .barra :global(.boton) {
+    --b-fondo: var(--mostaza);
+    --b-tinta: var(--cacao);
+    min-height: 3rem;
+    padding: 0.5rem 1.25rem;
+    font-size: 1rem;
+  }
+
+  @media (width >= 56rem) {
+    .producto {
+      display: grid;
+      grid-template-columns: 54vw 1fr;
+    }
+
+    .fotos {
+      position: relative;
+      padding-top: 0;
+    }
+
+    .principal {
+      position: sticky;
+      top: 0;
+    }
+
+    .principal :global(img) {
+      height: var(--alto);
+    }
+
+    .info {
+      padding: 7rem var(--borde) 4rem clamp(2rem, 4vw, 4rem);
+    }
+
+    .volver {
+      margin-bottom: 1rem;
+    }
+
+    .mas {
+      grid-template-columns: repeat(12, 1fr);
+      gap: 4vw 2vw;
+      align-items: center;
+    }
+
+    .mas .f0 {
+      grid-column: 1 / 7;
+      width: auto;
+    }
+
+    .mas .f1 {
+      grid-column: 8 / 12;
+      width: auto;
+      margin-top: 12vw;
+    }
+
+    .mas :global(.video) {
+      grid-column: 2 / 5;
+      width: auto;
+      margin: 0;
+    }
+
+    .formas {
+      grid-column: 6 / 12;
+      padding: 0;
+    }
+
+    .otros ul {
+      gap: 3rem;
+      max-width: 52rem;
+    }
+
+    .barra {
+      justify-content: flex-end;
+      gap: 2rem;
+    }
+  }
+</style>

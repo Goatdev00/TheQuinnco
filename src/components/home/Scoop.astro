@@ -1,0 +1,188 @@
+---
+import cereal from '@/assets/img/recortes/bowl-cereal.webp';
+import fondo from '@/assets/img/recortes/bowl-fondo.webp';
+import frente from '@/assets/img/recortes/bowl-frente.webp';
+import scoop from '@/assets/img/recortes/scoop.webp';
+import AddToCart from '@/components/AddToCart.astro';
+import Foto from '@/components/Foto.astro';
+import { getProduct } from '@/data/products';
+import { formatCOP } from '@/lib/money';
+
+const product = getProduct('scoop');
+const capa = { sizes: '(width >= 56rem) 38vw, 82vw', widths: [480, 824] };
+---
+
+<section class="medida mostaza" id="scoop" data-scoop data-nivel="0" data-tono="claro">
+  <div class="ancho rejilla">
+    <div class="texto">
+      <h2 data-titular>Sin báscula, sin&nbsp;adivinar.</h2>
+      <p class="lead">Dos scoops son una porción. Pruébalo aquí.</p>
+    </div>
+
+    <div class="mesa">
+      <div class="servir" data-servir aria-hidden="true">
+        <Foto src={scoop} alt="" sizes="(width >= 56rem) 24vw, 52vw" widths={[320, 480, 768]} />
+      </div>
+      <div class="lluvia" data-lluvia aria-hidden="true"></div>
+      <div class="bowl" role="img" aria-label="Bowl blanco con cereal de quinoa">
+        <Foto src={fondo} alt="" {...capa} />
+        <div class="cereal" data-monton>
+          <Foto src={cereal} alt="" {...capa} />
+        </div>
+        <Foto src={frente} alt="" {...capa} />
+      </div>
+    </div>
+
+    <div class="control">
+      <p class="cuenta titular" role="status" data-cuenta>
+        2 scoops: 30 g, una porción
+      </p>
+      <button type="button" class="boton" data-servir-boton>
+        Servir un scoop
+      </button>
+      <div class="compra">
+        <p>
+          {product.name}, <span class="precio">{formatCOP(product.price ?? 0)}</span>
+        </p>
+        <AddToCart sku="scoop" class="claro-inverso" />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .medida {
+    padding-block: var(--aire);
+    overflow: hidden;
+  }
+
+  .rejilla {
+    display: grid;
+    gap: 2.5rem;
+  }
+
+  h2 {
+    font-size: clamp(2.75rem, 1.3rem + 7vw, 6rem);
+    max-width: 14ch;
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+  }
+
+  .mesa {
+    position: relative;
+    width: min(88vw, 34rem);
+    margin: 5rem auto 0;
+  }
+
+  .bowl {
+    display: grid;
+  }
+
+  .bowl > :global(*) {
+    grid-area: 1 / 1;
+    width: 100%;
+  }
+
+  .bowl :global(img) {
+    width: 100%;
+  }
+
+  .lluvia {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+
+  /* El cereal cae detrás del frente del bowl. */
+  .bowl > :global(picture:last-child) {
+    position: relative;
+    z-index: 2;
+  }
+
+  .servir {
+    position: absolute;
+    z-index: 3;
+    width: 58%;
+    right: -8%;
+    top: -30%;
+    transform: rotate(8deg);
+    transform-origin: 70% 60%;
+  }
+
+  .cuenta {
+    font-size: var(--t-h3);
+    line-height: 1.1;
+    min-height: 2.2em;
+    max-width: 14ch;
+  }
+
+  /* Sin script el bowl se ve servido y sin botón. Con script arranca vacío desde el
+     primer pintado: si se llenara o vaciara al cargar, se notaría el cambio. */
+  :global(html:not(.js)) [data-servir-boton] {
+    display: none;
+  }
+
+  :global(.js) .medida:not(:global([data-listo])) :is(.cereal, .cuenta) {
+    visibility: hidden;
+  }
+
+  .control {
+    display: grid;
+    gap: 1.25rem;
+    justify-items: start;
+  }
+
+  .compra {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    align-items: center;
+    margin-top: 1rem;
+    padding-top: 1.5rem;
+    border-top: 3px solid var(--cacao);
+    width: 100%;
+    font-weight: 700;
+  }
+
+  .compra :global(.boton) {
+    --b-fondo: transparent;
+    --b-tinta: var(--cacao);
+    border: 3px solid var(--cacao);
+    min-height: 3rem;
+    padding-block: 0.5rem;
+  }
+
+  @media (width >= 56rem) {
+    .rejilla {
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: auto 1fr;
+      column-gap: 4vw;
+      align-items: end;
+    }
+
+    .texto {
+      grid-column: 1;
+    }
+
+    .control {
+      grid-column: 1;
+      align-self: end;
+      max-width: 26rem;
+    }
+
+    h2 {
+      font-size: clamp(3.25rem, 1rem + 4.6vw, 6rem);
+    }
+
+    .mesa {
+      grid-column: 2;
+      grid-row: 1 / 3;
+      width: 100%;
+      max-width: 40rem;
+      margin: 5rem 0 0;
+    }
+  }
+</style>

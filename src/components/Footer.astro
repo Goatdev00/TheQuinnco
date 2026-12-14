@@ -1,0 +1,107 @@
+---
+import { site } from '@/config/site';
+import { hasBackend } from '@/lib/backend';
+import { url } from '@/lib/url';
+import { whatsappLink } from '@/lib/whatsapp';
+import Newsletter from './Newsletter.astro';
+import Wordmark from './Wordmark.astro';
+
+const contact = whatsappLink('Hola, tengo una pregunta sobre el cereal.');
+const social = [
+  site.instagram && { href: `https://www.instagram.com/${site.instagram}/`, label: 'Instagram' },
+  site.tiktok && { href: `https://www.tiktok.com/@${site.tiktok}`, label: 'TikTok' },
+  contact && { href: contact, label: 'WhatsApp' },
+].filter((item) => item !== null && item !== '');
+---
+
+<footer class="pie cacao" data-tono="oscuro">
+  <div class="ancho interior">
+    <Wordmark size="clamp(4rem, 14vw, 9rem)" />
+    {hasBackend && <Newsletter />}
+    <nav aria-label="Pie de página">
+      <ul>
+        <li>
+          <a href={url('#tienda')}>Tienda</a>
+        </li>
+        <li>
+          <a href={url('#historia')}>Historia</a>
+        </li>
+        <li>
+          <a href={url('#preguntas')}>Preguntas</a>
+        </li>
+      </ul>
+      <ul>
+        {social.map(({ href, label }) => (
+          <li>
+            <a href={href} rel="noopener">
+              {label}
+            </a>
+          </li>
+        ))}
+      </ul>
+      <ul>
+        <li>
+          <a href={url('legal/envios')}>Envíos y cambios</a>
+        </li>
+        <li>
+          <a href={url('legal/terminos')}>Términos</a>
+        </li>
+        <li>
+          <a href={url('legal/privacidad')}>Privacidad</a>
+        </li>
+      </ul>
+    </nav>
+    <p class="legal">© {new Date().getFullYear()} The Quinn Co, Colombia. Contiene edulcorantes.</p>
+  </div>
+</footer>
+
+<style>
+  .pie {
+    padding-block: clamp(4rem, 9vw, 8rem) 2rem;
+  }
+
+  .interior {
+    display: grid;
+    gap: clamp(2.5rem, 6vw, 5rem);
+  }
+
+  nav {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    text-decoration: underline;
+    text-underline-offset: 0.3em;
+  }
+
+  .legal {
+    font-size: var(--t-small);
+    max-width: none;
+  }
+
+  @media (width >= 48rem) {
+    .interior {
+      grid-template-columns: 1fr auto;
+      align-items: end;
+    }
+
+    nav {
+      grid-template-columns: repeat(3, auto);
+      gap: clamp(2rem, 5vw, 5rem);
+    }
+
+    .legal {
+      grid-column: 1 / -1;
+    }
+  }
+</style>

@@ -1,0 +1,100 @@
+---
+import { getImage } from 'astro:assets';
+import horizontal from '@/assets/img/cierre-horizontal.webp';
+import vertical from '@/assets/img/cierre-vertical.webp';
+import AddToCart from '@/components/AddToCart.astro';
+
+// Dos encuadres: vertical en el teléfono, horizontal en pantallas anchas.
+const set = (src: ImageMetadata, widths: number[], format: 'avif' | 'webp') =>
+  getImage({ src, widths, sizes: '100vw', width: src.width, format, quality: 58 });
+const [wide, tall, fallback] = await Promise.all([
+  set(horizontal, [1080, 1600, 2400], 'avif'),
+  set(vertical, [480, 768, 1080, 1600], 'avif'),
+  getImage({ src: vertical, width: 1080, format: 'webp' }),
+]);
+---
+
+<section class="cierre mostaza" data-tono="claro">
+  <picture>
+    <source
+      media="(width >= 40rem) and (orientation: landscape)"
+      srcset={wide.srcSet.attribute}
+      sizes="100vw"
+      type="image/avif"
+      width={horizontal.width}
+      height={horizontal.height}
+    />
+    <source srcset={tall.srcSet.attribute} sizes="100vw" type="image/avif" />
+    <img
+      src={fallback.src}
+      alt="La bolsa de 300 g y la de 50 g, de pie sobre una mesa mostaza"
+      width={vertical.width}
+      height={vertical.height}
+      loading="lazy"
+      decoding="async"
+    />
+  </picture>
+  <div class="ancho texto">
+    <h2 data-titular>Comer rico y cuidarnos no deberían ser enemigos.</h2>
+    <AddToCart sku="combo" label="Pedir el combo" askLabel="Pedir el combo" />
+  </div>
+</section>
+
+<style>
+  .cierre {
+    position: relative;
+    display: grid;
+    overflow: hidden;
+  }
+
+  .cierre > * {
+    grid-area: 1 / 1;
+  }
+
+  picture,
+  picture img {
+    width: 100%;
+    height: 100%;
+  }
+
+  picture img {
+    min-height: max(var(--alto), 44rem);
+    object-fit: cover;
+    object-position: 50% 100%;
+  }
+
+  /* En vertical el titular va arriba de las bolsas y el botón, debajo. */
+  .texto {
+    position: relative;
+    display: grid;
+    gap: 2rem;
+    align-content: space-between;
+    justify-items: start;
+    padding-top: 5.25rem;
+    padding-bottom: 3.5rem;
+  }
+
+  h2 {
+    font-size: clamp(2.25rem, min(10.6vw, 6svh), 5rem);
+    max-width: 13ch;
+  }
+
+  @media (width >= 40rem) and (orientation: landscape) {
+    /* El espacio libre de la foto está a la derecha de las bolsas, sobre el bowl. */
+    .texto {
+      align-content: start;
+      max-width: none;
+      padding-top: clamp(5rem, 11vw, 12rem);
+      padding-left: 66vw;
+    }
+
+    h2 {
+      font-size: 3.75vw;
+      max-width: none;
+    }
+
+    picture img {
+      object-position: 100% 60%;
+    }
+  }
+</style>

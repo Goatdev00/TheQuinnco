@@ -1,0 +1,139 @@
+---
+import macro from '@/assets/img/cereal-macro.webp';
+import cuchara from '@/assets/img/cuchara-leche.webp';
+import Foto from '@/components/Foto.astro';
+import Sello from '@/components/Sello.astro';
+import { claims } from '@/config/site';
+---
+
+<section class="cereal vainilla" id="cereal" data-tono="claro">
+  <div class="macro" data-paralaje>
+    <Foto
+      src={macro}
+      alt="Cereal de quinoa sabor a chocolate sobre rodajas de banano, muy de cerca: se ven los granos y el anillo que suelta la quinoa al abrirse"
+      sizes="(width >= 56rem) 58vw, 100vw"
+    />
+  </div>
+
+  <div class="texto">
+    <h2 data-titular>Esto es quinoa. Y cruje.</h2>
+    <ul class="promesas titular">
+      {claims.list.map((promise) => (
+        <li>{promise}</li>
+      ))}
+    </ul>
+    <div class="aviso">
+      <Sello />
+      <p>
+        El dulce viene de edulcorantes. Está en el frente de la bolsa y también aquí, para que no
+        tengas que buscarlo.
+      </p>
+    </div>
+  </div>
+
+  <div class="cuchara">
+    <Foto
+      src={cuchara}
+      alt="Una cuchara con cereal y leche que gotea, sobre fondo mostaza"
+      sizes="(width >= 56rem) 26vw, 62vw"
+      widths={[320, 480, 768, 1080]}
+    />
+  </div>
+</section>
+
+<style>
+  .cereal {
+    display: grid;
+    position: relative;
+  }
+
+  .macro {
+    overflow: hidden;
+    height: clamp(26rem, 118vw, 44rem);
+  }
+
+  .macro :global(img) {
+    width: 100%;
+    height: 112%;
+    object-fit: cover;
+    object-position: 60% 60%;
+  }
+
+  .texto {
+    padding: clamp(3rem, 10vw, 5rem) var(--borde) 0;
+  }
+
+  h2 {
+    font-size: clamp(2.875rem, 1.2rem + 8vw, 6rem);
+    max-width: 8ch;
+  }
+
+  .promesas {
+    margin-top: clamp(2rem, 5vw, 3.5rem);
+    font-size: var(--t-h3);
+    line-height: 1.15;
+  }
+
+  .promesas li {
+    padding-block: 0.6em;
+    border-top: 3px solid var(--cacao);
+  }
+
+  .promesas li:last-child {
+    border-bottom: 3px solid var(--cacao);
+  }
+
+  .aviso {
+    display: flex;
+    gap: 1.25rem;
+    align-items: center;
+    margin-top: 1.75rem;
+  }
+
+  .aviso p {
+    max-width: 34ch;
+  }
+
+  .cuchara {
+    width: 62vw;
+    margin: clamp(3rem, 10vw, 5rem) 0 0 auto;
+  }
+
+  .cuchara :global(img) {
+    width: 100%;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    object-position: 50% 62%;
+  }
+
+  @media (width >= 56rem) {
+    .cereal {
+      grid-template-columns: 58vw 1fr;
+      align-items: start;
+      padding-bottom: var(--aire);
+    }
+
+    .macro {
+      grid-area: 1 / 1 / 3 / 2;
+      height: min(116vh, 80vw);
+    }
+
+    .texto {
+      grid-area: 1 / 2;
+      padding: clamp(5rem, 9vw, 9rem) var(--borde) 0 clamp(2rem, 4vw, 4rem);
+    }
+
+    /* El titular se monta sobre la foto y la cuchara la pisa por debajo. */
+    h2 {
+      font-size: clamp(3.5rem, 6vw, 6.75rem);
+    }
+
+    .cuchara {
+      grid-area: 2 / 2;
+      width: 25vw;
+      margin: 4rem 0 -5vw -8vw;
+      align-self: end;
+      z-index: 1;
+    }
+  }
+</style>

@@ -1,0 +1,77 @@
+---
+import { site } from '@/config/site';
+import { url } from '@/lib/url';
+import { whatsappLink } from '@/lib/whatsapp';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Lo que debe responder cada apartado cuando la marca entregue el texto. */
+  sections: { title: string; covers: string }[];
+}
+const { title, description, path, sections } = Astro.props;
+const contact = whatsappLink(`Hola, tengo una pregunta sobre: ${title}.`);
+---
+
+<Base {title} {description} {path} surface="vainilla" theme="#ececd4" noindex>
+  <article class="ancho pagina" data-tono="claro">
+    <h1>{title}</h1>
+    <div class="pendiente">
+      <p>
+        <strong>Este texto está en preparación.</strong> Todavía no es la versión definitiva. Si
+        necesitas resolver algo antes de comprar, escríbenos.
+      </p>
+      {contact && (
+        <a class="enlace" href={contact} rel="noopener">
+          Preguntar por WhatsApp
+        </a>
+      )}
+    </div>
+    <slot />
+    {sections.map((section) => (
+      <section>
+        <h2>{section.title}</h2>
+        <p>{section.covers}</p>
+      </section>
+    ))}
+    <p class="pie">
+      {site.legal.razonSocial ?? site.name}
+      {site.legal.nit && `, NIT ${site.legal.nit}`}
+      {site.legal.actualizado && `. Actualizado el ${site.legal.actualizado}`}
+    </p>
+    <a class="enlace" href={url()}>
+      Volver al inicio
+    </a>
+  </article>
+</Base>
+
+<style>
+  .pagina {
+    padding-block: 7rem var(--aire);
+    display: grid;
+    gap: 2rem;
+    justify-items: start;
+  }
+
+  h1 {
+    font-size: clamp(2.375rem, 1.3rem + 4.6vw, 5rem);
+    max-width: 12ch;
+  }
+
+  .pendiente {
+    padding: 1.25rem 1.5rem;
+    border-radius: 1.25rem;
+    background: var(--mostaza);
+  }
+
+  h2 {
+    font-size: var(--t-h3);
+    margin-bottom: 0.5rem;
+  }
+
+  .pie {
+    font-size: var(--t-small);
+  }
+</style>

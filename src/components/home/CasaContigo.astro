@@ -1,0 +1,343 @@
+---
+import bolso from '@/assets/img/contigo.webp';
+import casaBolsa from '@/assets/img/recortes/casa-bolsa.webp';
+import casaBowl from '@/assets/img/recortes/casa-bowl.webp';
+import familiar from '@/assets/img/recortes/familiar.webp';
+import mini from '@/assets/img/recortes/mini.webp';
+import Foto from '@/components/Foto.astro';
+---
+
+<section class="cc" id="combo" data-casa-contigo aria-label="En casa y contigo">
+  <div class="fijo" data-fijo>
+    <article class="casa canela" data-tono="oscuro">
+      <div class="lado">
+        <div class="manos-bowl" data-bowl>
+          <Foto
+            src={casaBowl}
+            alt=""
+            sizes="(width >= 56rem) 60svh, 1px"
+            widths={[480, 768, 1080]}
+          />
+        </div>
+        <div class="manos-bolsa" data-bolsa>
+          <Foto
+            src={casaBolsa}
+            alt="Dos manos sostienen la bolsa de 300 g sobre un fondo canela"
+            sizes="(width >= 56rem) 67svh, 77svh"
+            widths={[640, 1080, 1600]}
+          />
+          <i class="marca marca-casa" data-marca="casa"></i>
+        </div>
+      </div>
+      <div class="letra" data-letra="casa">
+        <h2>En casa</h2>
+        <p class="lead">
+          La grande se queda: para el desayuno, el yogur y el antojo de media tarde.
+        </p>
+      </div>
+    </article>
+
+    <div class="anillo" data-anillo-mascara aria-hidden="true"></div>
+
+    <article class="contigo mostaza" data-contigo data-tono="claro">
+      <div class="lado">
+        <div class="bolso" data-bolso>
+          <Foto
+            src={bolso}
+            alt="Una mano saca la bolsa de 50 g de un bolso blanco de peluche"
+            sizes="(width >= 56rem) 52vw, 100vw"
+            widths={[640, 1080, 1600]}
+          />
+          <i class="marca marca-contigo" data-marca="contigo" data-giro="40"></i>
+        </div>
+      </div>
+      <div class="letra" data-letra="contigo">
+        <h2>Contigo</h2>
+        <p class="lead">La pequeña sale. Cuando se acaba, la rellenas con la grande.</p>
+      </div>
+    </article>
+
+    <div class="viajera" data-viajera aria-hidden="true">
+      <div>
+        <Foto src={familiar} alt="" sizes="40vw" widths={[480, 768]} />
+      </div>
+      <div data-mini>
+        <Foto src={mini} alt="" sizes="40vw" widths={[480, 768]} />
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .cc {
+    position: relative;
+  }
+
+  .fijo {
+    position: relative;
+    overflow: hidden;
+  }
+
+  /* Sin movimiento: dos bloques, uno canela y otro mostaza. */
+  .casa,
+  .contigo {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    overflow: hidden;
+  }
+
+  .letra {
+    position: relative;
+    z-index: 2;
+    padding: clamp(5rem, 14svh, 8rem) var(--borde) 0;
+  }
+
+  .casa .letra,
+  .contigo .letra {
+    order: -1;
+  }
+
+  h2 {
+    font-size: clamp(4rem, 20.5vw, 8rem);
+    line-height: 0.95;
+    white-space: nowrap;
+    margin-bottom: 0.14em;
+  }
+
+  .letra p {
+    max-width: 24ch;
+  }
+
+  .lado {
+    position: relative;
+  }
+
+  .manos-bowl {
+    display: none;
+  }
+
+  .manos-bolsa {
+    position: relative;
+    aspect-ratio: 1800 / 1458;
+    height: 62svh;
+    left: 50%;
+    transform: translateX(-50.75%);
+    margin-top: 1rem;
+  }
+
+  .manos-bolsa :global(img),
+  .manos-bowl :global(img),
+  .bolso :global(img) {
+    width: 100%;
+    height: 100%;
+    max-width: none;
+  }
+
+  .bolso {
+    position: relative;
+    aspect-ratio: 2 / 3;
+  }
+
+  .marca {
+    position: absolute;
+    translate: -50% -50%;
+    visibility: hidden;
+  }
+
+  /* Dónde está cada bolsa dentro de su foto. */
+  .marca-casa {
+    left: 50.75%;
+    top: 40.6%;
+    height: 72.4%;
+    aspect-ratio: 973 / 1469;
+  }
+
+  .marca-contigo {
+    left: 60.2%;
+    top: 41.5%;
+    height: 36.3%;
+    aspect-ratio: 781 / 1132;
+    transform: rotate(40deg);
+  }
+
+  .anillo,
+  .viajera {
+    display: none;
+  }
+
+  /* ---------- Escena fija. La activa el script, así que sin él se ven los dos bloques. ---------- */
+  .cc:global(.armada) {
+    height: calc(var(--alto) * 2.5);
+  }
+
+  .cc:global(.armada) .fijo {
+    position: sticky;
+    top: 0;
+    height: var(--alto);
+  }
+
+  .cc:global(.armada) :is(.casa, .contigo) {
+    position: absolute;
+    inset: 0;
+    display: block;
+  }
+
+  .cc:global(.armada) .lado {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+  }
+
+  .cc:global(.armada) .contigo {
+    background: none;
+    z-index: 3;
+  }
+
+  .cc:global(.armada) .manos-bolsa {
+    position: absolute;
+    bottom: 0;
+    margin: 0;
+  }
+
+  .cc:global(.armada) .bolso {
+    --w: max(100vw, 66.7svh);
+    position: absolute;
+    top: 0;
+    width: var(--w);
+    left: max(50% - 0.59 * var(--w), 100% - var(--w));
+  }
+
+  .cc:global(.armada) .anillo {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    width: 100vmax;
+    height: 100vmax;
+  }
+
+  /* Dos círculos, uno dentro del otro: una sombra de este tamaño trababa el primer cuadro. */
+  .anillo::before,
+  .anillo::after {
+    content: '';
+    position: absolute;
+    inset: -1.4vmax;
+    border-radius: 50%;
+    background: var(--germen);
+  }
+
+  .anillo::after {
+    inset: 0;
+    background: var(--mostaza);
+  }
+
+  .cc:global(.armada) .viajera {
+    display: block;
+    position: absolute;
+    z-index: 2;
+    top: 0;
+    left: 0;
+    width: 60vw;
+    max-width: 24rem;
+    aspect-ratio: 973 / 1469;
+    visibility: hidden;
+  }
+
+  .viajera > div {
+    position: absolute;
+    inset: 0;
+  }
+
+  .cc:global(.cerca) :is(.anillo, .viajera, .bolso, .letra, .manos-bowl) {
+    will-change: transform, opacity;
+  }
+
+  /* El recorte de la mini es más ancho que la caja de la grande. */
+  .viajera > [data-mini] {
+    inset-inline: -3%;
+  }
+
+  .viajera :global(:is(picture, img)) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+
+  .cc:global(.armada) .contigo .letra {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    padding-top: 5.25rem;
+    padding-bottom: 8svh;
+  }
+
+  @media (width >= 40rem) and (orientation: landscape) {
+    .casa,
+    .contigo {
+      grid-template-columns: 48fr 52fr;
+      min-height: var(--alto);
+    }
+
+    .letra,
+    .cc:global(.armada) .contigo .letra {
+      --izq: max(var(--borde), (100vw - 90rem) / 2 + var(--borde));
+      align-self: center;
+      justify-content: center;
+      padding: 0 2rem 0 var(--izq);
+    }
+
+    /* «Contigo» mide 4,1 veces su tamaño de letra. Se calcula con lo que queda libre
+       para que nunca entre a la foto: la manga es del mismo café que el texto. */
+    h2 {
+      font-size: min((48vw - var(--izq) - 2.5rem) / 4.15, 26svh);
+    }
+
+    .cc:global(.armada) .letra {
+      position: absolute;
+      inset: 0 52vw 0 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .cc:global(.armada) .lado {
+      inset: 0 0 0 48vw;
+    }
+
+    .manos-bowl {
+      display: block;
+      position: absolute;
+      top: 0;
+      height: 46svh;
+      aspect-ratio: 1800 / 1242;
+      left: 50%;
+      translate: -50% 0;
+    }
+
+    .manos-bolsa,
+    .cc:global(.armada) .manos-bolsa {
+      position: absolute;
+      bottom: 0;
+      height: 54svh;
+      transform: none;
+      translate: -50% 0;
+      margin: 0;
+    }
+
+    .lado {
+      min-height: var(--alto);
+    }
+
+    .bolso,
+    .cc:global(.armada) .bolso {
+      --w: max(52vw, 66.7svh);
+      position: absolute;
+      top: 0;
+      width: var(--w);
+      left: calc(50% - var(--w) / 2);
+    }
+  }
+</style>

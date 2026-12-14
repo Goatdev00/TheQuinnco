@@ -1,0 +1,293 @@
+---
+import AddToCart from '@/components/AddToCart.astro';
+import Foto from '@/components/Foto.astro';
+import { products, savings, type Product, type Sku } from '@/data/products';
+import { formatCOP } from '@/lib/money';
+import { cutouts } from '@/lib/thumbs';
+import { url } from '@/lib/url';
+
+/**
+ * Escala real: todo se mide contra el alto de la bolsa de 300 g (1).
+ * La mini mide 0,52. En el combo la grande ocupa el 94,5 % del recorte.
+ */
+const scale: Record<Sku, { width: number; alt: string }> = {
+  combo: { width: 0.88, alt: 'La bolsa de 300 g con la de 50 g delante' },
+  'familiar-300': { width: 0.662, alt: 'Bolsa de 300 g de frente' },
+  'mini-50': { width: 0.359, alt: 'Bolsa de 50 g de frente' },
+  'pack-7': { width: 1.14, alt: 'Siete bolsas de 50 g en fila' },
+  scoop: { width: 0.37, alt: 'Scoop medidor blanco con @thequinn_co en el mango' },
+};
+const items = products.map((product: Product & { sku: Sku }) => ({
+  product,
+  saved: savings(product),
+  ...scale[product.sku],
+}));
+---
+
+<section class="tienda vainilla" id="tienda" data-tono="claro">
+  <div class="ancho">
+    <h2 data-titular>Elige el tuyo</h2>
+
+    <ul class="repisa">
+      {items.map(({ product, saved, width, alt }) => (
+        <li class={`item ${product.sku}`} data-producto={product.sku}>
+          <a
+            class="pieza"
+            href={url(`producto/${product.sku}`)}
+            aria-label={`Ver ${product.name}`}
+            tabindex="-1"
+          >
+            <span
+              class="foto"
+              data-foto
+              style={`--r:${width};view-transition-name:producto-${product.sku}`}
+            >
+              <Foto
+                src={cutouts[product.sku]}
+                {alt}
+                sizes="(width >= 75rem) 24vw, 60vw"
+                widths={[240, 480, 768, 1080]}
+              />
+            </span>
+          </a>
+          <div class="ficha">
+            <h3>
+              <a href={url(`producto/${product.sku}`)}>{product.name.replace(' + ', '\u00a0+ ')}</a>
+            </h3>
+            <p class="size">{product.size}</p>
+            <p class="line">{product.line}</p>
+            <p class="valor">
+              {product.price === null ? (
+                <span>Precio por WhatsApp</span>
+              ) : (
+                <span class="precio">{formatCOP(product.price)}</span>
+              )}
+              {saved && <span class="ahorro">Ahorras {formatCOP(saved)}</span>}
+            </p>
+            <AddToCart sku={product.sku} />
+          </div>
+        </li>
+      ))}
+    </ul>
+  </div>
+</section>
+
+<style>
+  .tienda {
+    padding-block: var(--aire);
+    position: relative;
+    z-index: 1;
+  }
+
+  h2 {
+    margin-bottom: clamp(2.5rem, 7vw, 5rem);
+  }
+
+  .repisa {
+    --u: min(80vw, 23rem);
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: clamp(3.5rem, 12vw, 5rem) 1.5rem;
+  }
+
+  .item {
+    display: grid;
+    grid-template-rows: auto 1fr;
+    grid-column: 1 / -1;
+  }
+
+  .familiar-300,
+  .mini-50 {
+    grid-column: auto;
+  }
+
+  /* La línea de base es la repisa: todo se apoya en ella. */
+  .pieza {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    border-bottom: 4px solid var(--cacao);
+    text-decoration: none;
+  }
+
+  .foto {
+    position: relative;
+    display: block;
+    width: calc(var(--u) * var(--r));
+    margin-bottom: -2px;
+    contain: layout;
+    transition: transform 0.6s var(--salida);
+    transform-origin: 50% 100%;
+  }
+
+  .foto::after {
+    content: '';
+    position: absolute;
+    inset: auto -4% -0.85rem;
+    z-index: -1;
+    height: 2.25rem;
+    background: radial-gradient(closest-side, var(--cacao), transparent);
+    opacity: 0.3;
+  }
+
+  .foto :global(img) {
+    width: 100%;
+  }
+
+  .mini-50 .pieza {
+    justify-content: center;
+  }
+
+  .scoop .pieza {
+    justify-content: flex-end;
+    padding-right: 12%;
+  }
+
+  .scoop .ficha {
+    justify-self: end;
+    width: min(100%, 15rem);
+  }
+
+  .ficha {
+    display: grid;
+    align-content: start;
+    justify-items: start;
+    padding-top: 1.1rem;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  h3 a:hover {
+    text-decoration: underline;
+    text-decoration-thickness: 3px;
+    text-underline-offset: 0.15em;
+  }
+
+  .size {
+    margin-top: 0.2rem;
+    font-weight: 600;
+  }
+
+  .line {
+    margin-top: 0.5rem;
+    max-width: 26ch;
+  }
+
+  .valor {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.15rem 0.75rem;
+    margin-block: 0.75rem 1rem;
+    font-weight: 700;
+  }
+
+  .precio {
+    font-size: 1.375rem;
+  }
+
+  .ahorro {
+    font-size: var(--t-small);
+  }
+
+  .ficha :global(.boton) {
+    min-height: 3rem;
+    padding: 0.6rem 1.2rem;
+    font-size: 1rem;
+  }
+
+  @media (hover: hover) {
+    .item:hover .foto {
+      transform: translateY(-10px) rotate(-1.2deg);
+    }
+  }
+
+  @media (width >= 48rem) {
+    .repisa {
+      --u: min(34vw, 23rem);
+      grid-template-columns: repeat(6, 1fr);
+      column-gap: 0;
+    }
+
+    .item,
+    .combo {
+      grid-column: span 3;
+    }
+
+    .mini-50 {
+      grid-column: span 2;
+    }
+
+    .pack-7 {
+      grid-column: span 4;
+    }
+
+    .scoop {
+      grid-column: 1 / -1;
+    }
+
+    /* La línea de la repisa queda pareja en cada fila. */
+    :is(.combo, .familiar-300) .pieza {
+      height: calc(var(--u) * 1.08);
+    }
+
+    .ficha {
+      padding-right: 1.25rem;
+    }
+
+    .mini-50 .pieza {
+      justify-content: flex-start;
+    }
+  }
+
+  /* Una sola repisa de lado a lado. */
+  @media (width >= 75rem) {
+    .repisa {
+      --u: min(21.2vw, 21.5rem);
+      grid-template-columns: 1.42fr 1.12fr 0.96fr 1.86fr 0.94fr;
+      row-gap: 0;
+    }
+
+    .item,
+    .combo,
+    .mini-50,
+    .pack-7,
+    .scoop {
+      grid-column: auto;
+    }
+
+    /* Nombre, peso, frase, precio y botón quedan a la misma altura en toda la repisa. */
+    .item {
+      grid-row: span 6;
+      grid-template-rows: subgrid;
+    }
+
+    .ficha {
+      grid-row: span 5;
+      grid-template-rows: subgrid;
+    }
+
+    h3 {
+      font-size: clamp(1.5rem, 2.1vw, 2rem);
+    }
+
+    .pieza {
+      height: calc(var(--u) * 1.08);
+    }
+
+    .scoop .pieza {
+      justify-content: flex-start;
+      padding: 0;
+    }
+
+    .scoop .ficha {
+      justify-self: start;
+    }
+
+    .ficha {
+      padding-right: 1.5rem;
+    }
+  }
+</style>

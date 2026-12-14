@@ -1,0 +1,109 @@
+---
+import '@/styles/global.css';
+import { Font, getImage } from 'astro:assets';
+import ogImage from '@/assets/img/cierre-horizontal.webp';
+import Footer from '@/components/Footer.astro';
+import Header from '@/components/Header.astro';
+import { site } from '@/config/site';
+import { absoluteUrl, url } from '@/lib/url';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Color de la barra del navegador. */
+  theme?: string;
+  surface?: 'mostaza' | 'vainilla' | 'cacao';
+  noindex?: boolean;
+  image?: ImageMetadata;
+  jsonLd?: object | object[];
+  footer?: boolean;
+}
+
+const {
+  title,
+  description,
+  path,
+  theme = '#e9a739',
+  surface = 'mostaza',
+  noindex = false,
+  image = ogImage,
+  jsonLd,
+  footer = true,
+} = Astro.props;
+
+const og = await getImage({
+  src: image,
+  width: 1200,
+  height: 630,
+  fit: 'cover',
+  format: 'jpg',
+  quality: 80,
+});
+const canonical = absoluteUrl(path);
+const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`;
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>{fullTitle}</title>
+    <meta name="description" content={description} />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <meta name="theme-color" content={theme} />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content={site.name} />
+    <meta property="og:locale" content="es_CO" />
+    <meta property="og:title" content={fullTitle} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:image" content={new URL(og.src, Astro.site).href} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="sitemap" href={url('sitemap-index.xml')} />
+    {/* El orden de las capas va primero y aparte: si un componente carga su CSS antes que
+        global.css, sus estilos quedarían por debajo del reset. */}
+    <style is:inline>
+      @layer reset, base, layout, components, utilities;
+    </style>
+    <Font cssVariable="--fuente-titular" preload />
+    <Font cssVariable="--fuente-texto" preload />
+    <script is:inline>
+      document.documentElement.classList.add('js');
+      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
+        document.documentElement.classList.add('mueve');
+    </script>
+    {jsonLd && (
+      <script
+        type="application/ld+json"
+        is:inline
+        set:html={JSON.stringify(jsonLd).replace(/</g, '\\u003c')}
+      />
+    )}
+    <slot name="head" />
+  </head>
+  <body class={surface}>
+    <a class="boton salto" href="#contenido">
+      Ir al contenido
+    </a>
+    <Header />
+    <main id="contenido" tabindex="-1">
+      <slot />
+    </main>
+    {footer && <Footer />}
+    <p class="oculto" role="status" data-avisos></p>
+    <script>
+      import '@/motion/index';
+    </script>
+  </body>
+</html>
+
+<style>
+  main {
+    outline: none;
+  }
+</style>

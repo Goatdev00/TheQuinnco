@@ -1,0 +1,126 @@
+---
+import aleja from '@/assets/img/besties-aleja.webp';
+import charla from '@/assets/img/besties-charla.webp';
+import manos from '@/assets/img/besties-manos.webp';
+import mesa from '@/assets/img/besties-mesa.webp';
+import sirviendo from '@/assets/img/besties-sirviendo.webp';
+import vasitos from '@/assets/img/besties-vasitos.webp';
+import poster from '@/assets/img/poster-besties-loop.webp';
+import Foto from '@/components/Foto.astro';
+import LoopVideo from '@/components/LoopVideo.astro';
+import { site } from '@/config/site';
+
+const photos = [
+  { src: sirviendo, alt: 'Unas manos sirven cereal sobre vasitos de yogur', size: 'alta' },
+  { src: charla, alt: 'Aleja habla con un micrófono en la tarima del evento', size: 'baja' },
+  { video: true, size: 'media' },
+  { src: vasitos, alt: 'Cinco vasitos con yogur, cereal y arándanos', size: 'baja' },
+  { src: manos, alt: 'Dos manos entregan vasitos con cereal a otras dos', size: 'alta' },
+  { src: mesa, alt: 'Bolsas de cereal y vasitos de muestra sobre una mesa blanca', size: 'media' },
+  { src: aleja, alt: 'Aleja con una bolsa en cada mano', size: 'alta' },
+];
+---
+
+<section class="comunidad canela" data-tono="oscuro" aria-labelledby="comunidad-titulo">
+  <div class="ancho cabeza">
+    <h2 id="comunidad-titulo" data-titular>
+      Lo servimos con yogur y arándanos.
+    </h2>
+    <p class="lead">Fue en el encuentro Besties, vasito por vasito.</p>
+  </div>
+
+  <div class="carril" data-carril tabindex="0" role="group" aria-label="Fotos del encuentro">
+    <ul data-carril-lista>
+      {photos.map(({ src, alt, size, video }) => (
+        <li class={size}>
+          {video ? (
+            <LoopVideo
+              name="besties-loop"
+              {poster}
+              label="Tomas cortas del encuentro: bolsas sobre la mesa, vasitos y manos sirviendo cereal"
+            />
+          ) : (
+            src && (
+              <Foto
+                {src}
+                alt={alt ?? ''}
+                sizes="(width >= 56rem) 26vw, 66vw"
+                widths={[320, 480, 768, 1080]}
+              />
+            )
+          )}
+        </li>
+      ))}
+    </ul>
+  </div>
+
+  {site.instagram && (
+    <p class="ancho red">
+      <a class="enlace" href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">
+        Síguenos en Instagram: @{site.instagram}
+      </a>
+    </p>
+  )}
+</section>
+
+<style>
+  .comunidad {
+    padding-block: var(--aire);
+    overflow: hidden;
+  }
+
+  h2 {
+    max-width: 13ch;
+  }
+
+  .lead {
+    margin-top: 1.25rem;
+  }
+
+  .carril {
+    margin-top: clamp(2.5rem, 6vw, 5rem);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+  }
+
+  .carril::-webkit-scrollbar {
+    display: none;
+  }
+
+  ul {
+    display: flex;
+    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    width: max-content;
+    padding-inline: var(--borde);
+  }
+
+  li {
+    flex: none;
+    width: clamp(13rem, 58vw, 22rem);
+    scroll-snap-align: center;
+  }
+
+  /* Alturas distintas, apoyadas en líneas distintas: no es una rejilla. */
+  .baja {
+    width: clamp(10rem, 44vw, 16rem);
+    align-self: flex-end;
+  }
+
+  .alta {
+    width: clamp(15rem, 66vw, 26rem);
+  }
+
+  .media {
+    align-self: center;
+  }
+
+  li :global(img) {
+    width: 100%;
+  }
+
+  .red {
+    margin-top: 2rem;
+  }
+</style>

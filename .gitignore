@@ -1,0 +1,26 @@
+# Originales: nunca se suben
+_raw/
+
+# Secretos
+.env
+.env.*
+!.env.example
+
+# Generado
+dist/
+dist-registro/
+.astro/
+node_modules/
+test-results/
+playwright-report/
+.lighthouse/
+capturas/
+
+# Sistema
+.DS_Store
+Thumbs.db
+desktop.ini
+*.log
+
+# Notas personales
+Notas

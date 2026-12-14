@@ -1,0 +1,35 @@
+---
+import Base from '@/layouts/Base.astro';
+import { url } from '@/lib/url';
+---
+
+<Base
+  title="Página no encontrada"
+  description="Esta página no existe. Vuelve a la tienda de The Quinn Co."
+  path="404"
+  noindex
+>
+  <div class="ancho pagina" data-tono="claro">
+    <h1>Aquí solo quedaron migas.</h1>
+    <p class="lead">La página que buscas no existe o cambió de dirección.</p>
+    <a class="boton" href={url('#tienda')}>
+      Ver la tienda
+    </a>
+  </div>
+</Base>
+
+<style>
+  .pagina {
+    display: grid;
+    gap: 1.75rem;
+    align-content: center;
+    justify-items: start;
+    min-height: 100svh;
+    padding-block: 7rem 4rem;
+  }
+
+  h1 {
+    font-size: clamp(3rem, 1.3rem + 8vw, 7.5rem);
+    max-width: 8ch;
+  }
+</style>

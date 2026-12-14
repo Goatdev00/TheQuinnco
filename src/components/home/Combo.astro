@@ -1,0 +1,73 @@
+---
+import poster from '@/assets/img/poster-combo.webp';
+import AddToCart from '@/components/AddToCart.astro';
+import VozVideo from '@/components/VozVideo.astro';
+import { comboTranscript } from '@/data/transcripts';
+import { url } from '@/lib/url';
+---
+
+<section class="combo mostaza" data-tono="claro">
+  <div class="ancho rejilla">
+    <div class="texto">
+      <h2 data-titular>Una se queda. La&nbsp;otra&nbsp;sale.</h2>
+      <p class="lead">
+        El combo trae la bolsa de 300&nbsp;g y la de 50&nbsp;g. Compras cereal una vez y lo comes en
+        dos partes.
+      </p>
+      <div class="acciones">
+        <AddToCart sku="combo" label="Pedir el combo" askLabel="Pedir el combo" />
+        <a class="enlace" href={url('producto/combo')}>
+          Ver qué trae
+        </a>
+      </div>
+    </div>
+    <VozVideo
+      name="combo"
+      {poster}
+      action="Ver el combo, 29 segundos"
+      alt="Aleja sostiene las dos bolsas de The Quinn Co"
+      transcript={comboTranscript}
+    />
+  </div>
+</section>
+
+<style>
+  .combo {
+    padding-block: var(--aire);
+  }
+
+  .rejilla {
+    display: grid;
+    gap: 3.5rem;
+  }
+
+  h2 {
+    font-size: clamp(2.75rem, 1.3rem + 6.4vw, 6.25rem);
+    max-width: 8em;
+  }
+
+  .lead {
+    margin-top: 1.5rem;
+    max-width: 30ch;
+  }
+
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem 1.75rem;
+    align-items: center;
+    margin-top: 2rem;
+  }
+
+  @media (width >= 56rem) {
+    .rejilla {
+      grid-template-columns: 1fr minmax(18rem, 25rem);
+      gap: 8vw;
+      align-items: center;
+    }
+
+    .rejilla > :global(.voz) {
+      margin-right: 4vw;
+    }
+  }
+</style>

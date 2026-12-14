@@ -1,0 +1,104 @@
+---
+import { url } from '@/lib/url';
+---
+
+<form class="lista" data-lista novalidate>
+  <label for="lista-correo">Te avisamos cuando haya algo nuevo</label>
+  <div class="fila">
+    <input
+      id="lista-correo"
+      name="email"
+      type="email"
+      autocomplete="email"
+      required
+      maxlength="254"
+      placeholder="tu@correo.com"
+      aria-describedby="lista-aviso"
+    />
+    <button class="boton" type="submit">
+      Suscribirme
+    </button>
+  </div>
+  <label class="acepta">
+    <input name="consent" type="checkbox" required />
+    <span>
+      Acepto el <a href={url('legal/privacidad')}>tratamiento de mis datos</a>.
+    </span>
+  </label>
+  <label class="oculto" aria-hidden="true">
+    Sitio web <input name="website" type="text" tabindex="-1" autocomplete="off" />
+  </label>
+  <p id="lista-aviso" role="status"></p>
+</form>
+
+<style>
+  .lista {
+    display: grid;
+    gap: 0.75rem;
+    max-width: 30rem;
+  }
+
+  .lista > label:first-child {
+    font-weight: 700;
+  }
+
+  .fila {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  .fila input {
+    flex: 1 1 14rem;
+    min-height: 3.5rem;
+    padding-inline: 1.25rem;
+    border: 2px solid var(--vainilla);
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .fila input::placeholder {
+    color: inherit;
+    opacity: 0.7;
+  }
+
+  .acepta {
+    display: flex;
+    gap: 0.75rem;
+    align-items: center;
+    min-height: 2.75rem;
+    font-size: var(--t-small);
+  }
+
+  .acepta input {
+    width: 1.5rem;
+    height: 1.5rem;
+    accent-color: var(--mostaza);
+  }
+</style>
+
+<script>
+  import { subscribe } from '@/lib/backend';
+
+  const form = document.querySelector<HTMLFormElement>('[data-lista]');
+  form?.addEventListener('submit', async (event) => {
+    event.preventDefault();
+    const note = form.querySelector('[role=status]');
+    if (!note) return;
+    const data = new FormData(form);
+    const email = String(data.get('email') ?? '').trim();
+    if (!/^\S+@\S+\.\S{2,}$/.test(email)) {
+      note.textContent = 'Ese correo no está completo. Revisa que tenga @ y dominio.';
+      return;
+    }
+    if (!data.get('consent')) {
+      note.textContent = 'Marca la casilla de tratamiento de datos para suscribirte.';
+      return;
+    }
+    const ok = await subscribe(email, String(data.get('website') ?? ''));
+    note.textContent = ok
+      ? 'Suscripción lista. Gracias.'
+      : 'No pudimos guardar tu correo. Intenta de nuevo en un momento.';
+    if (ok) form.reset();
+  });
+</script>

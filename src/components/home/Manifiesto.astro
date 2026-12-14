@@ -1,0 +1,139 @@
+---
+import bowl from '@/assets/img/bowl-manos.webp';
+import Foto from '@/components/Foto.astro';
+import { url } from '@/lib/url';
+---
+
+<section class="manifiesto cacao" data-tono="oscuro">
+  <div class="ancho">
+    <h2 class="frase titular uno" data-titular>
+      Los cereales «fit» no sabían a nada.
+    </h2>
+    <p class="frase titular dos" data-titular>
+      Las etiquetas no&nbsp;las entendía&nbsp;nadie.
+    </p>
+    <p class="frase titular tres" data-titular>
+      Hicimos el&nbsp;nuestro a&nbsp;nuestra medida.
+    </p>
+  </div>
+
+  <div class="bowl">
+    <div class="toma">
+      <Foto
+        src={bowl}
+        alt="Dos manos sostienen un bowl lleno de cereal de quinoa sabor a chocolate, visto desde arriba"
+        sizes="(width >= 45rem) 100vw, 45rem"
+      />
+      <a class="boton" href={url('#tienda')}>
+        Pedir mi Quinnco
+      </a>
+    </div>
+  </div>
+
+  <div class="ancho lema">
+    <p class="titular" data-titular>
+      El&nbsp;acto revolucionario de&nbsp;comer&nbsp;dulce sin&nbsp;culpa.
+    </p>
+  </div>
+</section>
+
+<style>
+  .manifiesto {
+    padding-top: var(--aire);
+    position: relative;
+    z-index: 1;
+  }
+
+  .frase {
+    font-size: var(--t-h2);
+    max-width: 12ch;
+  }
+
+  .frase + .frase {
+    margin-top: 0.75em;
+  }
+
+  .uno {
+    font-size: calc(var(--t-h2) * 0.8);
+    max-width: 17ch;
+    text-wrap: pretty;
+  }
+
+  .dos {
+    font-size: calc(var(--t-h2) * 0.8);
+    max-width: 11em;
+  }
+
+  .tres {
+    font-size: calc(var(--t-h2) * 1.15);
+    max-width: 11em;
+  }
+
+  /* La foto tiene un fondo plano canela: se funde con la banda. */
+  .bowl {
+    --h: clamp(30rem, 62vw, 46rem);
+    --w: max(100vw, var(--h) * 1.5);
+    position: relative;
+    height: var(--h);
+    margin-top: var(--aire);
+    background: var(--canela);
+    overflow: hidden;
+  }
+
+  /* El cereal está centrado en el 42,7 % del ancho y la mitad del alto de la foto.
+     La foto se corre para dejarlo en el centro y el botón va anclado a ese punto. */
+  .toma {
+    position: absolute;
+    top: 50%;
+    left: clamp(100vw - var(--w), 50vw - var(--w) * 0.427, 0px);
+    width: var(--w);
+    aspect-ratio: 2200 / 1467;
+    transform: translateY(-50%);
+  }
+
+  .toma :global(img) {
+    width: 100%;
+    height: 100%;
+  }
+
+  .toma .boton {
+    position: absolute;
+    top: 50%;
+    left: 42.7%;
+    translate: -50% -50%;
+    white-space: nowrap;
+  }
+
+  .lema {
+    background: var(--cacao);
+    padding-block: var(--aire);
+  }
+
+  .lema p {
+    font-size: clamp(2rem, min(10.6vw, 16svh), 7rem);
+    max-width: 9em;
+    color: var(--mostaza);
+  }
+
+  @media (width >= 56rem) {
+    .dos {
+      margin-left: auto;
+      text-align: right;
+    }
+
+    .tres {
+      margin-left: 8vw;
+    }
+
+    .toma .boton {
+      min-height: 4.25rem;
+      padding-inline: 2.25rem;
+      font-size: 1.3125rem;
+    }
+
+    .lema p {
+      font-size: min(7.4vw, 16svh, 6.9rem);
+      max-width: none;
+    }
+  }
+</style>
