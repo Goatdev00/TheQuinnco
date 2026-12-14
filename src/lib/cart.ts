@@ -1,17 +1,23 @@
 import { persistentAtom } from '@nanostores/persistent';
 import { atom, computed } from 'nanostores';
+import { site } from '@/config/site';
 import { getProduct, isSku, MAX_QUANTITY, type Product, type Sku } from '@/data/products';
 import { track } from './analytics';
 
 export interface CartLine {
   product: Product & { sku: Sku };
   quantity: number;
-  subtotal: number;
+  /** `null`: el precio está por confirmar. */
+  subtotal: number | null;
 }
 
 type CartState = Partial<Record<Sku, number>>;
 
-/** Lo guardado pudo quedar viejo o ser editado: solo entra lo que existe y tiene precio. */
+/** Por WhatsApp se puede pedir algo con el precio por confirmar. Para cobrar en línea, no. */
+export const canOrder = (sku: Sku): boolean =>
+  site.checkout === 'whatsapp' ? site.whatsapp !== null : getProduct(sku).price !== null;
+
+/** Lo guardado pudo quedar viejo o ser editado: solo entra lo que existe y se puede pedir. */
 export function readCart(raw: string): CartState {
   let data: unknown;
   try {
@@ -22,7 +28,7 @@ export function readCart(raw: string): CartState {
   if (typeof data !== 'object' || data === null) return {};
   const clean: CartState = {};
   for (const [sku, quantity] of Object.entries(data)) {
-    if (!isSku(sku) || getProduct(sku).price === null) continue;
+    if (!isSku(sku) || !canOrder(sku)) continue;
     if (!Number.isInteger(quantity) || quantity < 1) continue;
     clean[sku] = Math.min(quantity, MAX_QUANTITY);
   }
@@ -45,12 +51,14 @@ export const $cart = persistentAtom<CartState>(
 export const $lines = computed($cart, (cart): CartLine[] =>
   (Object.entries(cart) as [Sku, number][]).map(([sku, quantity]) => {
     const product = getProduct(sku) as Product & { sku: Sku };
-    return { product, quantity, subtotal: (product.price ?? 0) * quantity };
+    return { product, quantity, subtotal: product.price && product.price * quantity };
   }),
 );
 
 export const $count = computed($lines, (lines) => lines.reduce((sum, l) => sum + l.quantity, 0));
-export const $total = computed($lines, (lines) => lines.reduce((sum, l) => sum + l.subtotal, 0));
+export const $total = computed($lines, (lines) =>
+  lines.reduce((sum, l) => sum + (l.subtotal ?? 0), 0),
+);
 
 export function setQuantity(sku: Sku, quantity: number): void {
   const { [sku]: _old, ...rest } = $cart.get();
@@ -58,12 +66,17 @@ export function setQuantity(sku: Sku, quantity: number): void {
   $cart.set(next < 1 ? rest : { ...$cart.get(), [sku]: next });
 }
 
-/** Devuelve `false` si el producto no tiene precio y por eso no puede entrar. */
+/** Devuelve `false` si el producto no se puede pedir todavía. */
 export function addToCart(sku: Sku, quantity = 1): boolean {
-  if (getProduct(sku).price === null) return false;
+  if (!canOrder(sku)) return false;
   setQuantity(sku, ($cart.get()[sku] ?? 0) + quantity);
   track('add_to_cart', { sku, quantity });
   return true;
+}
+
+/** "Pedir": abre el carrito con el producto adentro. Tocarlo otra vez no suma otro. */
+export function orderNow(sku: Sku): void {
+  if ($cart.get()[sku] || addToCart(sku)) $cartOpen.set(true);
 }
 
 export const clearCart = (): void => $cart.set({});

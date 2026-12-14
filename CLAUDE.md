@@ -21,6 +21,8 @@ En Git Bash de Windows escribe `BASE_PATH=repo`, sin barra inicial: con ella, Ba
 
 - Español de Colombia, tuteo, frases cortas. Nombres de acción iguales en todo el recorrido: "Agregar al carrito" → "Agregado al carrito".
 - **El cereal es quinoa y sabe a chocolate.** No escribir "sabe a quinoa".
+- **Ningún botón de compra va directo a WhatsApp.** Siempre carrito, datos y después el chat. Sin precio, el producto entra como "Por confirmar".
+- La marca se escribe siempre **The Quinn Co**, nunca "Quinnco".
 - **No mencionar Invima.** No afirmar sin gluten, vegano, orgánico, "alto en proteína", cifras nutricionales ni beneficios médicos.
 - "Sin azúcar añadido" va acompañado de "Contiene edulcorantes" en la ficha y en las preguntas.
 - Eslogan: "¿Quién dijo que ser saludable tenía que ser aburrido?". Segunda frase: "El acto revolucionario de comer dulce sin culpa."

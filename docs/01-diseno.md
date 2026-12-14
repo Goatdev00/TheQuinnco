@@ -5,7 +5,7 @@
 > - **Titular:** "¿Quién dijo que ser saludable tenía que ser aburrido?", elegido por la marca. Lo que es el producto lo dice la línea de abajo: cereal de quinoa sabor a chocolate.
 > - **Letra de los titulares:** un solo ancho (94 %), peso 800 y sin espacio negativo. Las letras apretadas y los anchos mezclados del plan se quitaron porque se veían amontonados.
 > - **Entrada del titular:** "aburrido?" salta letra por letra, una vez. Ya no se anima el ancho de la letra.
-> - **Manifiesto:** cierra con "El acto revolucionario de comer dulce sin culpa." El bowl lleva el botón "Pedir mi Quinnco", que baja a la tienda.
+> - **Manifiesto:** cierra con "El acto revolucionario de comer dulce sin culpa." El bowl lleva el botón "Pedir The Quinn Co", que baja a la tienda.
 > - **Hero:** al bajar, cada mano sale por su lado y se lleva el cereal que tiene cerca. Al subir, vuelven.
 > - **Cabecera:** al bajar solo queda el carrito; al subir vuelve completa, con el fondo de la sección.
 > - **En casa / Contigo:** la bolsa se calcula con la posición de dos marcas sobre las fotos, sin el plugin Flip.

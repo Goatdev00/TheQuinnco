@@ -13,11 +13,11 @@ concurrency:
   group: pages-${{ github.ref }}
   cancel-in-progress: true
 
-# Con SITE_URL definida (dominio propio) se respetan las dos variables.
-# Sin ella, el sitio sale en https://usuario.github.io/repositorio/.
+# El sitio vive en la raíz del dominio propio, el mismo de Settings → Pages.
+# Para cambiarlo sin tocar el código, define SITE_URL y BASE_PATH como variables de Actions.
 env:
-  SITE_URL: ${{ vars.SITE_URL || format('https://{0}.github.io', github.repository_owner) }}
-  BASE_PATH: ${{ vars.SITE_URL && vars.BASE_PATH || (!vars.SITE_URL && github.event.repository.name || '') }}
+  SITE_URL: ${{ vars.SITE_URL || 'https://thequinnco.co' }}
+  BASE_PATH: ${{ vars.BASE_PATH }}
   PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
   PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
   ASTRO_TELEMETRY_DISABLED: 1

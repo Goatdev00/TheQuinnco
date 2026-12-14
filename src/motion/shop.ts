@@ -1,6 +1,6 @@
 import { getProduct, isSku } from '@/data/products';
 import { track } from '@/lib/analytics';
-import { addToCart } from '@/lib/cart';
+import { addToCart, orderNow } from '@/lib/cart';
 
 type Fly = (image: string, source: Element) => void;
 
@@ -12,6 +12,7 @@ export function shop(getFly: () => Fly | null): void {
     const button = (event.target as Element).closest<HTMLButtonElement>('[data-agregar]');
     const sku = button?.dataset.agregar;
     if (!button || !sku || !isSku(sku)) return;
+    if ('pedir' in button.dataset) return orderNow(sku);
     const source = button.dataset.cantidad && document.getElementById(button.dataset.cantidad);
     const quantity = source ? Number(source.textContent) || 1 : 1;
     if (!addToCart(sku, quantity)) return;

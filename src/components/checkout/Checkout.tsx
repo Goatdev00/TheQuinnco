@@ -4,10 +4,11 @@ import { MAX_QUANTITY, type Sku } from '@/data/products';
 import { track } from '@/lib/analytics';
 import { $count, $lines, $total, setQuantity } from '@/lib/cart';
 import { checkout } from '@/lib/checkout';
-import { formatCOP } from '@/lib/money';
+import { formatSubtotal, formatTotal } from '@/lib/money';
 import { buildOrder, type Customer } from '@/lib/order';
 import { url } from '@/lib/url';
 import { normalizePhone, validate, type Errors } from '@/lib/validate';
+import PendingPrice from '../cart/PendingPrice';
 import './checkout.css';
 
 interface Props {
@@ -20,7 +21,6 @@ const text = (data: FormData, name: string) => String(data.get(name) ?? '').trim
 export default function Checkout({ thumbs, shipping }: Props) {
   const form = useRef<HTMLFormElement>(null);
   const lines = useStore($lines);
-  const total = useStore($total);
   const count = useStore($count);
   const [ready, setReady] = useState(false);
   const [errors, setErrors] = useState<Errors>({});
@@ -75,6 +75,8 @@ export default function Checkout({ thumbs, shipping }: Props) {
       );
     }
   }
+
+  const total = formatTotal(lines);
 
   const field = (
     name: keyof Customer,
@@ -171,7 +173,7 @@ export default function Checkout({ thumbs, shipping }: Props) {
                 <strong>{product.name}</strong>
                 <span>{product.size}</span>
               </div>
-              <span class="precio">{formatCOP(subtotal)}</span>
+              <span class="precio">{formatSubtotal({ subtotal })}</span>
               <div class="cantidad" role="group" aria-label={`Cantidad de ${product.name}`}>
                 <button
                   type="button"
@@ -194,11 +196,12 @@ export default function Checkout({ thumbs, shipping }: Props) {
           ))}
         </ul>
         <p class="total">
-          <span>Total</span>
+          <span>{total.label}</span>
           <output class="precio" data-total aria-live="polite">
-            {formatCOP(total)}
+            {total.value}
           </output>
         </p>
+        <PendingPrice lines={lines} />
         <p>{shipping}</p>
       </section>
     </div>

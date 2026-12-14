@@ -129,7 +129,7 @@ test('las palabras de los titulares no se mueven al entrar', async ({ page }) =>
 
 test('el botón del bowl queda sobre el cereal y baja a la tienda', async ({ page }) => {
   await page.goto('./');
-  const button = page.getByRole('link', { name: 'Pedir mi Quinnco' });
+  const button = page.getByRole('link', { name: 'Pedir The Quinn Co' });
   await button.scrollIntoViewIfNeeded();
   const [box, photo] = await Promise.all([
     button.boundingBox(),
@@ -152,6 +152,8 @@ test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser,
   await page.goto('./');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('Las etiquetas no las entendía nadie.')).toBeVisible();
-  await expect(page.locator('a[href^="https://wa.me/"]').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Pedir el combo' })).toHaveCount(0);
+  await page.locator('[data-hero]').getByRole('link', { name: 'Pedir por WhatsApp' }).click();
+  await expect(page.locator('main a[href^="https://wa.me/"]')).toBeVisible();
   await context.close();
 });

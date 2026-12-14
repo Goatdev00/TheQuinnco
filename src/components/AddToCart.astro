@@ -1,19 +1,18 @@
 ---
 /**
- * Botón de compra. Según los datos del negocio: agrega al carrito, abre
- * WhatsApp si el producto no tiene precio, o avisa que aún no hay pedidos.
+ * Botón de compra. Todo pasa por el carrito: "Agregar" suma y deja seguir
+ * mirando; "Pedir" abre el carrito con el producto adentro.
  */
-import { site } from '@/config/site';
-import { getProduct, type Sku } from '@/data/products';
+import type { Sku } from '@/data/products';
+import { canOrder } from '@/lib/cart';
 import { getThumbs } from '@/lib/thumbs';
 import { url } from '@/lib/url';
-import { whatsappLink } from '@/lib/whatsapp';
 
 interface Props {
   sku: Sku;
   label?: string;
-  /** Texto cuando el pedido sale directo por WhatsApp. */
-  askLabel?: string;
+  /** Abre el carrito al tocarlo. */
+  order?: boolean;
   /** Lee la cantidad de un `<output>` con este id. */
   quantityFrom?: string;
   class?: string;
@@ -22,43 +21,35 @@ interface Props {
 const {
   sku,
   label = 'Agregar al carrito',
-  askLabel = 'Pedir por WhatsApp',
+  order = false,
   quantityFrom,
   class: className,
 } = Astro.props;
 
-const product = getProduct(sku);
-const ask = whatsappLink(
-  `Hola, quiero pedir el ${product.name} (${product.size}). ¿Me confirmas el precio y el envío?`,
-);
 const thumbs = await getThumbs();
-const sells = product.price !== null && (site.checkout !== 'whatsapp' || site.whatsapp !== null);
 ---
 
-{sells ? (
-  <button
-    type="button"
-    class:list={['boton', className]}
-    data-agregar={sku}
-    data-cantidad={quantityFrom}
-    data-vuela={thumbs[sku]}
-    data-iman
-  >
-    <span data-texto>{label}</span>
-  </button>
-) : ask ? (
-  <a class:list={['boton', className]} href={ask} target="_blank" rel="noopener" data-iman>
-    <span data-texto>{askLabel}</span>
-  </a>
+{canOrder(sku) ? (
+  <>
+    <button
+      type="button"
+      class:list={['boton', className]}
+      data-agregar={sku}
+      data-pedir={order || undefined}
+      data-cantidad={quantityFrom}
+      data-vuela={thumbs[sku]}
+      data-iman
+    >
+      <span data-texto>{label}</span>
+    </button>
+    <noscript>
+      <a class:list={['boton', className]} href={url('checkout')}>
+        Pedir por WhatsApp
+      </a>
+    </noscript>
+  </>
 ) : (
   <button type="button" class:list={['boton', className]} aria-disabled="true" disabled>
     Pedidos próximamente
   </button>
-)}
-{sells && ask && (
-  <noscript>
-    <a class="enlace" href={url('checkout')}>
-      Para comprar en el sitio activa JavaScript, o escríbenos por WhatsApp
-    </a>
-  </noscript>
 )}

@@ -1,9 +1,10 @@
 import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getProduct, MAX_QUANTITY, type Sku } from '@/data/products';
-import { $cart, $cartOpen, $count, $lines, $total, addToCart, setQuantity } from '@/lib/cart';
-import { formatCOP } from '@/lib/money';
+import { $cart, $cartOpen, $count, $lines, addToCart, setQuantity } from '@/lib/cart';
+import { formatCOP, formatSubtotal, formatTotal } from '@/lib/money';
 import { url } from '@/lib/url';
+import PendingPrice from './PendingPrice';
 import './cart.css';
 
 interface Props {
@@ -17,7 +18,6 @@ export default function Cart({ thumbs, shipping }: Props) {
   const open = useStore($cartOpen);
   const lines = useStore($lines);
   const count = useStore($count);
-  const total = useStore($total);
 
   // El servidor no conoce el carrito: el primer render va vacío y luego se llena.
   useEffect(() => setReady(true), []);
@@ -30,6 +30,7 @@ export default function Cart({ thumbs, shipping }: Props) {
     document.documentElement.classList.toggle('carrito-abierto', open);
   }, [open]);
 
+  const total = formatTotal(lines, 'Subtotal');
   const shown = ready ? count : 0;
   const close = () => $cartOpen.set(false);
   const scoop = getProduct('scoop');
@@ -92,7 +93,7 @@ export default function Cart({ thumbs, shipping }: Props) {
                       <strong>{product.name}</strong>
                       <span>{product.size}</span>
                     </div>
-                    <span class="precio">{formatCOP(subtotal)}</span>
+                    <span class="precio">{formatSubtotal({ subtotal })}</span>
                     <div class="cantidad" role="group" aria-label={`Cantidad de ${product.name}`}>
                       <button
                         type="button"
@@ -137,11 +138,12 @@ export default function Cart({ thumbs, shipping }: Props) {
 
               <footer>
                 <p class="total">
-                  <span>Subtotal</span>
+                  <span>{total.label}</span>
                   <output class="precio" data-subtotal aria-live="polite">
-                    {formatCOP(total)}
+                    {total.value}
                   </output>
                 </p>
+                <PendingPrice lines={lines} />
                 <p class="envio">{shipping}</p>
                 <a class="boton" href={url('checkout')}>
                   Continuar con el pedido

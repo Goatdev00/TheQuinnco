@@ -223,6 +223,11 @@
     transform: scale(0.96);
   }
 
+  /* Sin JavaScript no hay carrito: queda el enlace de `<noscript>`. */
+  html:not(.js) [data-agregar] {
+    display: none;
+  }
+
   .boton[aria-disabled='true'],
   .boton:disabled {
     opacity: 0.55;

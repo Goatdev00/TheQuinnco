@@ -22,7 +22,7 @@ import { url } from '@/lib/url';
       <div class="recibo">
         <ul data-lineas></ul>
         <p class="total">
-          <span>Total</span>
+          <span data-total-nombre>Total</span>
           <span class="precio" data-total></span>
         </p>
       </div>
@@ -43,7 +43,7 @@ import { url } from '@/lib/url';
 <script>
   import { track } from '@/lib/analytics';
   import { clearCart } from '@/lib/cart';
-  import { formatCOP } from '@/lib/money';
+  import { formatSubtotal, formatTotal } from '@/lib/money';
   import { loadOrder, orderMessage } from '@/lib/order';
   import { whatsappLink } from '@/lib/whatsapp';
 
@@ -61,14 +61,17 @@ import { url } from '@/lib/url';
     const code = find('codigo');
     if (code) code.textContent = order.code;
     const total = find('total');
-    if (total) total.textContent = formatCOP(order.total);
+    const totalName = find('total-nombre');
+    const { label, value } = formatTotal(order.lines);
+    if (total) total.textContent = value;
+    if (totalName) totalName.textContent = label;
     find('lineas')?.replaceChildren(
       ...order.lines.map((line) => {
         const item = document.createElement('li');
         const name = document.createElement('span');
         const price = document.createElement('span');
         name.textContent = `${line.quantity} × ${line.name} (${line.size})`;
-        price.textContent = formatCOP(line.subtotal);
+        price.textContent = formatSubtotal(line);
         price.className = 'precio';
         item.append(name, price);
         return item;

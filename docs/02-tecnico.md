@@ -127,8 +127,10 @@ El ahorro se calcula. Si algún día da cero o negativo, la etiqueta no sale.
 | WhatsApp | Precio del combo | Acción |
 |---|---|---|
 | Pendiente | – | Muestra "Pedidos próximamente" |
-| Listo | Pendiente | Abre WhatsApp con un mensaje prellenado |
-| Listo | Listo | Agrega al carrito y lo abre |
+| Listo | Pendiente | Lo pone en el carrito con "Por confirmar" y abre el carrito |
+| Listo | Listo | Lo pone en el carrito con su precio y abre el carrito |
+
+Ningún botón de compra sale directo a WhatsApp: siempre carrito, datos y después el chat. "Pedir" abre el carrito; "Agregar al carrito" suma y deja seguir mirando. Con un precio por confirmar, el total dice "Total parcial" y el mensaje lo avisa. Con `externo` o `pasarela`, un producto sin precio no se puede pedir.
 
 **Carrito.** Guarda solo SKU y cantidad, nunca precios: un precio viejo no sobrevive en el navegador de nadie. Se lee con validación, y un SKU que ya no existe se descarta.
 
@@ -169,7 +171,7 @@ Los datos personales no se guardan en `localStorage`. El resumen vive en `sessio
 
 - Sin variables, el código no hace ninguna llamada.
 - `products`, `orders` y `subscribers` con RLS, sin políticas de lectura para `anon`.
-- `create_order` es `security definer` con `search_path` vacío: valida SKU y cantidades (1 a 20), recalcula con los precios de la base y devuelve solo el código. Repetir un código no duplica el pedido.
+- `create_order` es `security definer` con `search_path` vacío: valida SKU y cantidades (1 a 20), recalcula con los precios de la base y devuelve solo el código. Si un producto tiene el precio por confirmar, el pedido se guarda con total nulo. Repetir un código no duplica el pedido.
 - `subscribers` exige consentimiento y fecha. Honeypot en el formulario y restricciones de formato en la base.
 
 ## Pruebas
@@ -192,9 +194,9 @@ Pasos manuales, una sola vez:
 
 1. **Settings → Pages → Source:** GitHub Actions.
 2. **Settings → Secrets and variables → Actions → Variables:** `SITE_URL` y `BASE_PATH`. Si hay Supabase, sus dos variables `PUBLIC_`.
-3. **Con dominio propio:** registrarlo en Settings → Pages, apuntar el DNS, poner `SITE_URL=https://thequinn.co` y borrar `BASE_PATH`.
+3. **Con dominio propio:** registrarlo en Settings → Pages, apuntar el DNS, y listo: el flujo ya usa `https://thequinnco.co` sin `BASE_PATH`.
 
-Hoy `thequinn.co` apunta a Shopify. Pasarlo al sitio nuevo implica cambiar el DNS, y la tienda anterior dejaría de responder en ese dominio.
+`thequinn.co`, el dominio de la tienda anterior en Shopify, no se toca.
 
 ## Riesgos
 

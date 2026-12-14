@@ -22,7 +22,7 @@ npm test           # compra completa y accesibilidad, en teléfono y escritorio
 
 Abre `src/data/products.ts`. Los precios van en pesos, sin puntos: `price: 38_000`.
 
-- **Darle precio al combo:** cambia `price: null` por el número. Con eso entra al carrito, muestra el ahorro y deja de decir "Pedir por WhatsApp".
+- **Darle precio al combo:** cambia `price: null` por el número. Con eso el carrito lo suma, aparece el ahorro y deja de decir "Por confirmar".
 - El ahorro y las porciones se calculan solos.
 - Si usas Supabase, corre también `npm run sync:products` y sube la migración que crea.
 
@@ -48,22 +48,26 @@ Los videos necesitan [ffmpeg](https://ffmpeg.org) en el equipo, o su ruta en la 
 
 `recortes/familiar.webp` es la excepción: se hizo a mano y se reemplaza directamente por un recorte con fondo transparente.
 
-## Publicar en GitHub Pages
+## Publicar
 
-Una sola vez:
+Cada cambio en `main` se revisa, se prueba y se publica solo en **https://thequinnco.co**. Si una prueba falla, no se publica. El avance se ve en la pestaña **Actions**.
 
-1. Sube el proyecto a un repositorio de GitHub, en la rama `main`.
-2. En **Settings → Pages → Source**, elige **GitHub Actions**.
+El dominio necesita dos cosas, una sola vez:
 
-Cada cambio en `main` se revisa, se prueba y se publica solo. Queda en `https://usuario.github.io/repositorio/`. Si una prueba falla, no se publica.
+1. En **Settings → Pages**: Source en **GitHub Actions**, y `thequinnco.co` en **Custom domain**.
+2. En el DNS del dominio (Hostinger), en lugar de los registros que trae de fábrica para `@` y `www`:
 
-## Pasar al dominio propio
+   | Tipo  | Nombre | Valor                 |
+   | ----- | ------ | --------------------- |
+   | A     | `@`    | `185.199.108.153`     |
+   | A     | `@`    | `185.199.109.153`     |
+   | A     | `@`    | `185.199.110.153`     |
+   | A     | `@`    | `185.199.111.153`     |
+   | CNAME | `www`  | `goatdev00.github.io` |
 
-1. En **Settings → Pages → Custom domain**, escribe el dominio y sigue las instrucciones de DNS.
-2. En **Settings → Secrets and variables → Actions → Variables**, crea `SITE_URL` con `https://thequinn.co`. No crees `BASE_PATH`.
-3. Vuelve a ejecutar el flujo desde la pestaña **Actions**.
+Cuando GitHub muestre el dominio verificado, marca **Enforce HTTPS**.
 
-`thequinn.co` apunta hoy a Shopify. Al cambiar el DNS, esa tienda deja de abrir en el dominio.
+Para usar otro dominio, crea la variable `SITE_URL` en **Settings → Secrets and variables → Actions → Variables**. Si el sitio queda en una subruta, crea también `BASE_PATH`.
 
 Para publicarlo en otro servicio, construye con `SITE_URL=https://tu-dominio npm run build` y sube `dist/`.
 

@@ -6,7 +6,7 @@ Nada de esto impide publicar: cada dato que falta tiene una salida provisional e
 
 | Dato | Qué muestra hoy el sitio | Dónde se cambia |
 |---|---|---|
-| **Precio del combo** | "Precio por WhatsApp" y el botón abre el chat | `price` en `src/data/products.ts` |
+| **Precio del combo** | "Precio por WhatsApp". Entra al carrito como "Por confirmar" | `price` en `src/data/products.ts` |
 | ¿El combo trae scoop? | "El scoop se vende aparte" | `src/pages/producto/[slug].astro` y la pregunta de la porción en `src/data/faq.ts` |
 | Precios de 300 g ($38.000), 50 g ($9.500) y pack de 7 ($59.800) | Los del brief. La tienda anterior está caída y no se pudieron comparar | `src/data/products.ts` |
 | Costos y tiempos de envío | "El envío se confirma por WhatsApp" | `shipping` en `src/config/site.ts` |
@@ -16,7 +16,7 @@ Nada de esto impide publicar: cada dato que falta tiene una salida provisional e
 | Ingredientes, tabla nutricional y alérgenos | No se mencionan | Ficha de producto |
 | TikTok | No se muestra | `tiktok` en `src/config/site.ts` |
 | Autorización de imagen de quienes salen en Comunidad | Solo manos, producto y Aleja | `src/components/home/Comunidad.astro` |
-| Activar GitHub Pages, y dominio propio si lo habrá | El código está en el repositorio, sin publicar | **Settings → Pages**, y las variables `SITE_URL` y `BASE_PATH` |
+| DNS de `thequinnco.co` | El dominio abre la página de espera de Hostinger | Registros en el README, sección **Publicar** |
 
 ## Por validar
 

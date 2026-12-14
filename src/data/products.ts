@@ -1,6 +1,6 @@
 /**
  * Catálogo: la única fuente de precios del sitio. Precios en pesos colombianos.
- * Con `price: null` el producto se pide por WhatsApp y no entra al carrito.
+ * Con `price: null` el producto entra al carrito con el precio por confirmar.
  */
 export interface Product {
   sku: string;

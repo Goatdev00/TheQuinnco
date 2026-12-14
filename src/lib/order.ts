@@ -1,6 +1,6 @@
 import { site } from '@/config/site';
 import type { CartLine } from './cart';
-import { formatCOP } from './money';
+import { formatSubtotal, formatTotal } from './money';
 
 export interface Customer {
   name: string;
@@ -13,7 +13,8 @@ export interface Customer {
 export interface Order {
   code: string;
   customer: Customer;
-  lines: { sku: string; name: string; size: string; quantity: number; subtotal: number }[];
+  lines: { sku: string; name: string; size: string; quantity: number; subtotal: number | null }[];
+  /** Suma de lo que ya tiene precio. */
   total: number;
 }
 
@@ -36,19 +37,20 @@ export function buildOrder(customer: Customer, lines: CartLine[]): Order {
       quantity,
       subtotal,
     })),
-    total: lines.reduce((sum, l) => sum + l.subtotal, 0),
+    total: lines.reduce((sum, l) => sum + (l.subtotal ?? 0), 0),
   };
 }
 
 export function orderMessage(order: Order): string {
   const { customer: c } = order;
+  const total = formatTotal(order.lines);
   return [
     'Hola, quiero hacer este pedido:',
     `Código: ${order.code}`,
     '',
-    ...order.lines.map((l) => `${l.quantity} × ${l.name} (${l.size}): ${formatCOP(l.subtotal)}`),
+    ...order.lines.map((l) => `${l.quantity} × ${l.name} (${l.size}): ${formatSubtotal(l)}`),
     '',
-    `Total: ${formatCOP(order.total)}`,
+    `${total.label}: ${total.value}`,
     `Envío: ${site.shipping}`,
     '',
     `Nombre: ${c.name}`,

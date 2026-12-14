@@ -42,7 +42,6 @@ const isFood = product.grams !== null;
 const scoop = getProduct('scoop');
 const others = products.filter((p) => p.sku !== sku).slice(0, 3);
 const path = `producto/${sku}`;
-const sells = product.price !== null;
 ---
 
 <Base
@@ -88,19 +87,17 @@ const sells = product.price !== null;
       <p class="lead">{product.description}</p>
 
       <div class="comprar" data-comprar>
-        {sells && (
-          <div class="cantidad" role="group" aria-label="Cantidad">
-            <button type="button" data-paso="-1" aria-label="Quitar uno">
-              −
-            </button>
-            <output id="cantidad" data-max={MAX_QUANTITY}>
-              1
-            </output>
-            <button type="button" data-paso="1" aria-label="Agregar uno">
-              +
-            </button>
-          </div>
-        )}
+        <div class="cantidad" role="group" aria-label="Cantidad">
+          <button type="button" data-paso="-1" aria-label="Quitar uno">
+            −
+          </button>
+          <output id="cantidad" data-max={MAX_QUANTITY}>
+            1
+          </output>
+          <button type="button" data-paso="1" aria-label="Agregar uno">
+            +
+          </button>
+        </div>
         <AddToCart {sku} quantityFrom="cantidad" />
       </div>
       <p class="envio">{site.shipping}</p>
@@ -207,12 +204,7 @@ const sells = product.price !== null;
       <strong>{product.name}</strong>
       <span>{product.price === null ? product.size : formatCOP(product.price)}</span>
     </p>
-    <AddToCart
-      {sku}
-      label="Agregar al carrito"
-      askLabel="Pedir por WhatsApp"
-      quantityFrom="cantidad"
-    />
+    <AddToCart {sku} quantityFrom="cantidad" />
   </div>
 </Base>
 
