@@ -16,6 +16,7 @@ En Git Bash de Windows escribe `BASE_PATH=repo`, sin barra inicial: con ella, Ba
 - `src/motion/`: `scenes.ts` agrupa lo que usa GSAP; `crunch.ts` (Matter.js) y `scoop.ts` cargan aparte.
 - `scripts/media/manifest.mjs`: qué original de `_raw/` se usa. `_raw/` nunca se sube.
 - `docs/PENDIENTES.md`: lo que falta de la marca.
+- `Contenido/`: material que manda la marca (logo, etiqueta). Como `_raw/`, nunca se sube.
 
 ## Reglas de contenido
 
@@ -23,7 +24,7 @@ En Git Bash de Windows escribe `BASE_PATH=repo`, sin barra inicial: con ella, Ba
 - **El cereal es quinoa y sabe a chocolate.** No escribir "sabe a quinoa".
 - **Ningún botón de compra va directo a WhatsApp.** Siempre carrito, datos y después el chat. Sin precio, el producto entra como "Por confirmar".
 - La marca se escribe siempre **The Quinn Co**, nunca "Quinnco".
-- **No mencionar Invima.** No afirmar sin gluten, vegano, orgánico, "alto en proteína", cifras nutricionales ni beneficios médicos.
+- **No mencionar Invima.** No afirmar sin gluten, vegano, orgánico, "alto en proteína" ni beneficios médicos. Ingredientes y cifras nutricionales salen solo de la etiqueta, copiada en `src/data/nutrition.ts`.
 - "Sin azúcar añadido" va acompañado de "Contiene edulcorantes" en la ficha y en las preguntas.
 - Eslogan: "¿Quién dijo que ser saludable tenía que ser aburrido?". Segunda frase: "El acto revolucionario de comer dulce sin culpa."
 - No culpar a quien compra por lo que come. No inventar precios, ingredientes ni testimonios.
@@ -36,7 +37,8 @@ En Git Bash de Windows escribe `BASE_PATH=repo`, sin barra inicial: con ella, Ba
 - Se anima solo `transform` y `opacity`. Nada puede cambiar de tamaño ni reacomodar texto mientras se hace scroll; los titulares se parten con `src/motion/split.ts`.
 - El texto café no puede caer sobre las mangas café de las fotos.
 - Todo se ve sin JavaScript. `.js` y `.mueve` en `<html>` habilitan los estados animados; `.mueve` falta con movimiento reducido.
-- Se diseña primero a 390 px. Nada depende del hover.
+- Se diseña primero a 390 × 664 px: es lo que queda visible en un iPhone con las barras del navegador. Nada depende del hover.
+- Alturas de pantalla con `var(--svh)` o `var(--alto)`, nunca `vh`, `svh` ni `dvh` directos: en táctil quedan fijas y la página no salta cuando la barra del navegador aparece o se esconde.
 - `compressHTML` sigue reglas de JSX: entre elementos en línea separados por un salto hace falta `{' '}`.
 
 ## Seguridad

@@ -1,0 +1,157 @@
+---
+/** Ingredientes e información nutricional, tal como están en la etiqueta. */
+import {
+  calories,
+  ingredients,
+  nutrition,
+  PORTION,
+  portionsPerPack,
+  storage,
+} from '@/data/nutrition';
+import type { Sku } from '@/data/products';
+
+interface Props {
+  sku: Sku;
+}
+const perPack = portionsPerPack[Astro.props.sku];
+---
+
+<div class="etiqueta">
+  <details>
+    <summary>Ingredientes</summary>
+    <ul class="ingredientes">
+      {ingredients.map(({ name, share }) => (
+        <li>
+          <span>{name}</span> <span>{share}</span>
+        </li>
+      ))}
+    </ul>
+    <p class="nota">{storage}</p>
+  </details>
+
+  <details>
+    <summary>Información nutricional</summary>
+    <p class="nota">
+      Tamaño de porción: {PORTION}.{perPack && ` Porciones por envase: ${perPack}.`}
+    </p>
+    <table>
+      <caption class="oculto">Información nutricional por 100 g y por porción de 30 g</caption>
+      <thead>
+        <tr>
+          <td></td>
+          <th scope="col">Por 100&nbsp;g</th>
+          <th scope="col">Por porción</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr class="fuerte">
+          <th scope="row">Calorías (kcal)</th>
+          <td>{calories.per100}</td>
+          <td>{calories.perPortion}</td>
+        </tr>
+        {nutrition.map(({ name, per100, perPortion, strong }) => (
+          <tr class:list={{ fuerte: strong }}>
+            <th scope="row">{name}</th>
+            <td>{per100}</td>
+            <td>{perPortion}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </details>
+</div>
+
+<style>
+  .etiqueta {
+    margin-top: 1.75rem;
+    border-top: 3px solid var(--cacao);
+  }
+
+  details {
+    border-bottom: 3px solid var(--cacao);
+  }
+
+  summary {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    min-height: 3.5rem;
+    font-weight: 700;
+    font-size: 1.125rem;
+    cursor: pointer;
+    list-style: none;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  summary::after {
+    content: '+';
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  details[open] summary::after {
+    content: '−';
+  }
+
+  .ingredientes li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 0.45rem;
+    border-top: 1px solid rgb(61 37 28 / 25%);
+    max-width: none;
+  }
+
+  .ingredientes li span:last-child {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .nota {
+    padding-block: 0.75rem 1rem;
+    font-size: var(--t-small);
+  }
+
+  table {
+    width: 100%;
+    margin-bottom: 1.25rem;
+    border-collapse: collapse;
+    font-size: var(--t-small);
+    font-variant-numeric: tabular-nums;
+  }
+
+  th,
+  td {
+    padding: 0.4rem 0;
+    border-top: 1px solid rgb(61 37 28 / 25%);
+    text-align: right;
+    font-weight: 400;
+  }
+
+  th[scope='row'] {
+    text-align: left;
+    padding-right: 0.75rem;
+  }
+
+  /* Cifra y unidad siempre juntas. Lo que se parte es el nombre. */
+  td {
+    white-space: nowrap;
+  }
+
+  td + td,
+  th[scope='col'] + th {
+    padding-left: 0.75rem;
+  }
+
+  thead th {
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .fuerte :is(th, td) {
+    font-weight: 700;
+    font-size: 1.0625rem;
+  }
+</style>

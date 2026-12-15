@@ -7,7 +7,11 @@ export interface Question {
 export const faq: Question[] = [
   {
     q: '¿Tiene azúcar?',
-    a: 'No lleva azúcar añadido. El dulce viene de edulcorantes, y por eso la bolsa tiene el sello «Contiene edulcorantes» en el frente.',
+    a: 'No lleva azúcar añadido. Lo endulzan la alulosa y el monkfruit, que son edulcorantes, y por eso la bolsa tiene el sello «Contiene edulcorantes» en el frente.',
+  },
+  {
+    q: '¿Qué ingredientes tiene?',
+    a: 'Quinoa, cocoa, alulosa y monkfruit, esencia de vainilla, aceite de aguacate, café instantáneo y sal. La tabla nutricional completa está en la página de cada bolsa.',
   },
   {
     q: '¿Sabe a quinoa?',

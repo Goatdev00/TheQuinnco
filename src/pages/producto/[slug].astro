@@ -2,6 +2,7 @@
 import posterMini from '@/assets/img/poster-mini-loop.webp';
 import posterScoop from '@/assets/img/poster-scoop.webp';
 import AddToCart from '@/components/AddToCart.astro';
+import Etiqueta from '@/components/Etiqueta.astro';
 import Foto from '@/components/Foto.astro';
 import LoopVideo from '@/components/LoopVideo.astro';
 import Sello from '@/components/Sello.astro';
@@ -117,10 +118,11 @@ const path = `producto/${sku}`;
           <div class="aviso">
             <Sello />
             <p>
-              Sin azúcar añadido no quiere decir sin dulce: lleva edulcorantes, y por eso la bolsa
-              tiene este sello al frente.
+              Sin azúcar añadido no quiere decir sin dulce: lo endulzan la alulosa y el monkfruit,
+              que son edulcorantes. Por eso la bolsa tiene este sello al frente.
             </p>
           </div>
+          <Etiqueta {sku} />
         </>
       )}
 

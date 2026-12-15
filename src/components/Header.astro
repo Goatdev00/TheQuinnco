@@ -14,7 +14,7 @@ const links = [
 
 <header class="cabecera" data-cabecera>
   <a class="inicio" href={url()}>
-    <Wordmark />
+    <Wordmark width="5rem" />
     <span class="oculto">The Quinn Co, inicio</span>
   </a>
   <nav aria-label="Principal">
@@ -92,11 +92,13 @@ const links = [
   }
 
   .cabecera[data-tono='oscuro'] {
+    --logo-acento: var(--mostaza);
     color: var(--vainilla);
   }
 
   /* Foto oscura a la izquierda, superficie clara a la derecha. */
   .cabecera[data-tono='mixto'] .inicio {
+    --logo-acento: var(--mostaza);
     color: var(--vainilla);
   }
 

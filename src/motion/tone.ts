@@ -2,6 +2,8 @@
 const under = new Set<HTMLElement>();
 const wide = window.matchMedia('(width >= 56rem)');
 let header: HTMLElement | null = null;
+/** Hasta dónde la marca va suelta, sin nada debajo que tapar. */
+let free = 24;
 
 /** El color de fondo que se ve detrás de la cabecera. */
 function surfaceOf(section: HTMLElement | undefined, tone: string): string {
@@ -22,23 +24,30 @@ export function refreshTone(): void {
   const last = current.filter((el) => el.dataset.tono).at(-1);
   const tone = last?.dataset.tono ?? 'claro';
   header.dataset.tono = split?.dataset.tonoAncho ?? tone;
-  if (!ribbon) return;
-  header.style.setProperty('--cinta', surfaceOf(last, tone));
+  // El color va siempre al día, para que la cinta no llegue con el de otra sección.
+  if (wide.matches) header.style.setProperty('--cinta', surfaceOf(last, tone));
 }
 
-/** Al bajar se esconde la marca, que taparía el texto. Al subir vuelve, con fondo. */
+/**
+ * Al bajar se esconde la marca, que taparía el texto, y al subir vuelve con fondo.
+ * En el teléfono no vuelve hasta arriba: una cinta que entra y sale con cada cambio
+ * de sentido se siente como un salto.
+ */
 function watchScroll(): void {
-  let last = window.scrollY;
+  let turn = window.scrollY;
+  let down = true;
   let queued = false;
   const update = () => {
     queued = false;
     if (!header) return;
     const y = window.scrollY;
-    if (Math.abs(y - last) < 6 && y > 8) return;
-    const hero = document.querySelector<HTMLElement>('[data-hero]');
-    const free = hero ? hero.offsetHeight - window.innerHeight * 0.5 : 24;
-    const state = y < free ? '' : y > last ? 'oculta' : 'cinta';
-    last = y;
+    // Solo cuenta como cambio de sentido si avanza un buen tramo.
+    if (down ? y > turn : y < turn) turn = y;
+    else if (Math.abs(y - turn) > 40) {
+      down = !down;
+      turn = y;
+    }
+    const state = y < free ? '' : down || !wide.matches ? 'oculta' : 'cinta';
     if (header.dataset.estado === state) return;
     header.dataset.estado = state;
     refreshTone();
@@ -61,9 +70,14 @@ export function watchTone(): void {
   let observer: IntersectionObserver | null = null;
   const start = () => {
     observer?.disconnect();
-    under.clear();
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    if (hero) free = hero.offsetHeight * 0.71;
+    // La primera tanda trae todas las secciones. Hasta entonces valen las anteriores.
+    let first = true;
     observer = new IntersectionObserver(
       (entries) => {
+        if (first) under.clear();
+        first = false;
         for (const { target, isIntersecting } of entries) {
           under.delete(target as HTMLElement);
           if (isIntersecting) under.add(target as HTMLElement);

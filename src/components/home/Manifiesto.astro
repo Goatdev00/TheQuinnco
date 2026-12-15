@@ -111,7 +111,7 @@ import { url } from '@/lib/url';
   }
 
   .lema p {
-    font-size: clamp(2rem, min(10.6vw, 16svh), 7rem);
+    font-size: clamp(2rem, min(10.6vw, 16 * var(--svh)), 7rem);
     max-width: 9em;
     color: var(--mostaza);
   }
@@ -133,7 +133,7 @@ import { url } from '@/lib/url';
     }
 
     .lema p {
-      font-size: min(7.4vw, 16svh, 6.9rem);
+      font-size: min(7.4vw, 16 * var(--svh), 6.9rem);
       max-width: none;
     }
   }

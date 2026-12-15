@@ -90,7 +90,7 @@ import Foto from '@/components/Foto.astro';
   .letra {
     position: relative;
     z-index: 2;
-    padding: clamp(5rem, 14svh, 8rem) var(--borde) 0;
+    padding: clamp(5rem, 14 * var(--svh), 8rem) var(--borde) 0;
   }
 
   .casa .letra,
@@ -120,7 +120,7 @@ import Foto from '@/components/Foto.astro';
   .manos-bolsa {
     position: relative;
     aspect-ratio: 1800 / 1458;
-    height: 62svh;
+    height: calc(62 * var(--svh));
     left: 50%;
     transform: translateX(-50.75%);
     margin-top: 1rem;
@@ -168,13 +168,13 @@ import Foto from '@/components/Foto.astro';
 
   /* ---------- Escena fija. La activa el script, así que sin él se ven los dos bloques. ---------- */
   .cc:global(.armada) {
-    height: calc(var(--alto) * 2.5);
+    height: calc(var(--alto) * 2.5 + var(--sobra));
   }
 
   .cc:global(.armada) .fijo {
     position: sticky;
     top: 0;
-    height: var(--alto);
+    height: calc(var(--alto) + var(--sobra));
   }
 
   .cc:global(.armada) :is(.casa, .contigo) {
@@ -194,14 +194,16 @@ import Foto from '@/components/Foto.astro';
     z-index: 3;
   }
 
+  /* Con la barra a la vista, lo que sobra de la foto son solo las mangas. */
   .cc:global(.armada) .manos-bolsa {
     position: absolute;
     bottom: 0;
+    height: calc(62 * var(--svh) + var(--sobra));
     margin: 0;
   }
 
   .cc:global(.armada) .bolso {
-    --w: max(100vw, 66.7svh);
+    --w: max(100vw, 66.7 * var(--svh) + 0.667 * var(--sobra));
     position: absolute;
     top: 0;
     width: var(--w);
@@ -271,7 +273,7 @@ import Foto from '@/components/Foto.astro';
     flex-direction: column;
     justify-content: space-between;
     padding-top: 5.25rem;
-    padding-bottom: 8svh;
+    padding-bottom: calc(8 * var(--svh) + var(--sobra));
   }
 
   @media (width >= 40rem) and (orientation: landscape) {
@@ -292,7 +294,7 @@ import Foto from '@/components/Foto.astro';
     /* «Contigo» mide 4,1 veces su tamaño de letra. Se calcula con lo que queda libre
        para que nunca entre a la foto: la manga es del mismo café que el texto. */
     h2 {
-      font-size: min((48vw - var(--izq) - 2.5rem) / 4.15, 26svh);
+      font-size: min((48vw - var(--izq) - 2.5rem) / 4.15, 26 * var(--svh));
     }
 
     .cc:global(.armada) .letra {
@@ -311,7 +313,7 @@ import Foto from '@/components/Foto.astro';
       display: block;
       position: absolute;
       top: 0;
-      height: 46svh;
+      height: calc(46 * var(--svh));
       aspect-ratio: 1800 / 1242;
       left: 50%;
       translate: -50% 0;
@@ -321,7 +323,7 @@ import Foto from '@/components/Foto.astro';
     .cc:global(.armada) .manos-bolsa {
       position: absolute;
       bottom: 0;
-      height: 54svh;
+      height: calc(54 * var(--svh));
       transform: none;
       translate: -50% 0;
       margin: 0;
@@ -333,7 +335,7 @@ import Foto from '@/components/Foto.astro';
 
     .bolso,
     .cc:global(.armada) .bolso {
-      --w: max(52vw, 66.7svh);
+      --w: max(52vw, 66.7 * var(--svh));
       position: absolute;
       top: 0;
       width: var(--w);

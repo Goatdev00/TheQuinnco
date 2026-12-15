@@ -15,7 +15,7 @@ Fase 0 · 14 de diciembre de 2026
 |---|---|---|
 | 1 | El producto lleva sello frontal, y la Resolución 810 de 2021 (art. 16.3) dice que un producto con sello "no podrá realizar declaraciones de propiedad nutricionales". "Sin azúcares añadidos" aparece ahí como una de ellas (arts. 17.3 y 22.1). | Afecta la promesa central. Ver [PENDIENTES](PENDIENTES.md), punto 1. |
 | 2 | `thequinn.co` responde "Tienda no disponible" (Shopify, error 402). | No se pudieron confirmar precios ahí. El modo de cobro `externo` hoy no funcionaría. |
-| 3 | La tarjeta impresa de `THEQUINNCOUNTITLEDPROJECT_3` muestra Instagram **@thequinn_co** y WhatsApp **+57 302 343 9431**. | Resuelve dos PENDIENTE si lo confirmas. |
+| 3 | La tarjeta impresa de `THEQUINNCOUNTITLEDPROJECT_3` muestra Instagram **@thequinn_co** y un WhatsApp que **ya no se usa**. | El único WhatsApp es el +57 311 585 9482. |
 | 4 | El video 3 muestra el scoop a **$4.000 COP**. | Precio del scoop confirmado. |
 | 5 | El fondo de `AMBOS-TAMAÑOS` es un plano exacto `#E9A739`, y el de las dos fotos café, `#966859`. | Con la página del mismo color, las fotos se funden sin borde. Es la base del hero. |
 | 6 | En el macro se ve el **anillo del germen** de la quinoa. Es la misma forma del patrón del empaque, de la Q y de la mascota. | Motivo visual propio del sitio. |

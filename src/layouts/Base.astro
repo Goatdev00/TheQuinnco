@@ -63,7 +63,9 @@ const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <link rel="icon" href={url('favicon-32.png')} sizes="32x32" type="image/png" />
     <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <link rel="apple-touch-icon" href={url('apple-touch-icon.png')} />
     <link rel="sitemap" href={url('sitemap-index.xml')} />
     {/* El orden de las capas va primero y aparte: si un componente carga su CSS antes que
         global.css, sus estilos quedarían por debajo del reset. */}
@@ -76,6 +78,28 @@ const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`
       document.documentElement.classList.add('js');
       if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
         document.documentElement.classList.add('mueve');
+    </script>
+    <script is:inline>
+      // En táctil el alto de la pantalla se mide una vez por ancho. Ver --svh en global.css.
+      if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
+        const root = document.documentElement;
+        const modern = CSS.supports('height', '1svh');
+        let width = 0;
+        let height = 0;
+        const measure = () => {
+          const same = root.clientWidth === width;
+          if (same && scrollY > 4) return;
+          root.style.height = modern ? '100svh' : '';
+          const next = modern ? root.getBoundingClientRect().height : innerHeight;
+          root.style.height = '';
+          if (next < 200 || (same && next >= height)) return;
+          width = root.clientWidth;
+          height = next;
+          root.style.setProperty('--svh', `${next / 100}px`);
+        };
+        measure();
+        addEventListener('resize', measure);
+      }
     </script>
     {jsonLd && (
       <script

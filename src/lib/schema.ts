@@ -8,7 +8,7 @@ export const organization = () => ({
   '@type': 'Organization',
   name: site.name,
   url: absoluteUrl(),
-  logo: absoluteUrl('favicon.svg'),
+  logo: absoluteUrl('logo.png'),
   ...(site.instagram && { sameAs: [`https://www.instagram.com/${site.instagram}/`] }),
   ...(site.whatsapp && {
     contactPoint: {

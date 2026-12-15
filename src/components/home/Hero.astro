@@ -61,7 +61,7 @@ import { claims } from '@/config/site';
   }
 
   .escena {
-    --col: min(89.5vw, 46svh);
+    --col: min(89.5vw, 46 * var(--svh));
     position: sticky;
     top: 0;
     height: var(--alto);
@@ -73,7 +73,7 @@ import { claims } from '@/config/site';
   h1 {
     position: absolute;
     z-index: 4;
-    top: max(4.6rem, 9svh);
+    top: max(4.6rem, 9 * var(--svh));
     left: var(--borde);
     width: var(--col);
     text-wrap: nowrap;
@@ -102,15 +102,15 @@ import { claims } from '@/config/site';
   }
 
   .grande {
-    width: min(68vw, 38svh);
+    width: min(68vw, 30 * var(--svh));
     left: -2.1rem;
-    top: 35svh;
+    top: calc(35 * var(--svh));
   }
 
   .pequena {
-    width: min(47vw, 27svh);
+    width: min(47vw, 21.5 * var(--svh));
     right: -0.9rem;
-    top: 55svh;
+    top: calc(55 * var(--svh));
   }
 
   .mano :global(img) {
@@ -132,12 +132,14 @@ import { claims } from '@/config/site';
     position: absolute;
     z-index: 5;
     left: var(--borde);
-    bottom: max(5.75rem, 11.5svh);
+    bottom: max(4.25rem, 11.5 * var(--svh));
     width: min(54vw, 17rem);
   }
 
+  /* Con las barras del navegador quedan 550 a 740 px: la frase va debajo de la bolsa, no encima. */
   .compra p {
-    margin-bottom: 1rem;
+    margin-bottom: clamp(0.7rem, 1.9 * var(--svh), 1rem);
+    font-size: clamp(0.9375rem, 2.3 * var(--svh), 1.0625rem);
     font-weight: 500;
     line-height: 1.35;
     text-wrap: balance;
@@ -146,31 +148,31 @@ import { claims } from '@/config/site';
   /* Pantallas anchas: las manos abrazan una columna central. */
   @media (width >= 40rem) and (orientation: landscape) {
     .escena {
-      --col: min(47vw, 78svh);
+      --col: min(47vw, 78 * var(--svh));
     }
 
     h1 {
-      top: 11svh;
+      top: calc(11 * var(--svh));
       left: 50%;
       margin-left: calc(var(--col) / -2);
       text-align: center;
     }
 
     .grande {
-      width: min(35vw, 62svh);
+      width: min(35vw, 62 * var(--svh));
       left: -9vw;
-      top: 25svh;
+      top: calc(25 * var(--svh));
     }
 
     .pequena {
-      width: min(24vw, 43svh);
+      width: min(24vw, 43 * var(--svh));
       right: -1.9vw;
-      top: 42svh;
+      top: calc(42 * var(--svh));
     }
 
     .compra {
       left: 50%;
-      bottom: 18.5svh;
+      bottom: calc(18.5 * var(--svh));
       width: min(44vw, 34rem);
       margin-left: calc(min(44vw, 34rem) / -2);
       text-align: center;
@@ -185,19 +187,19 @@ import { claims } from '@/config/site';
   /* Tableta vertical */
   @media (width >= 40rem) and (orientation: portrait) {
     .escena {
-      --col: min(82vw, 46svh);
+      --col: min(82vw, 46 * var(--svh));
     }
   }
 
   /* Teléfono acostado: todo cabe, botón incluido. */
   @media (width >= 40rem) and (height < 30rem) and (orientation: landscape) {
     .escena {
-      --col: min(47vw, 62svh);
+      --col: min(47vw, 62 * var(--svh));
       min-height: 20rem;
     }
 
     .compra {
-      bottom: 6svh;
+      bottom: calc(6 * var(--svh));
     }
 
     .compra p {

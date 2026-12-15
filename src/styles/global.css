@@ -23,10 +23,28 @@
 
   --borde: clamp(1.25rem, 4.4vw, 4rem);
   --aire: clamp(5.5rem, 13vw, 12rem);
-  --alto: 100vh;
-  --alto: 100svh;
+
+  /* 1 % del alto de la pantalla con la barra del navegador a la vista. En táctil,
+     Base.astro lo deja fijo en píxeles: hay navegadores donde `svh` cambia cuando la
+     barra se esconde, y la página entera saltaría al cambiar de sentido el scroll. */
+  --svh: 1vh;
+  --alto: calc(100 * var(--svh));
+  /* Lo que se descubre abajo cuando la barra se esconde. Las escenas fijas lo cubren. */
+  --sobra: 0px;
 
   --salida: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@supports (height: 1svh) {
+  :root {
+    --svh: 1svh;
+  }
+}
+
+@media (hover: none) and (pointer: coarse) and (orientation: portrait) {
+  :root {
+    --sobra: 5.5rem;
+  }
 }
 
 @view-transition {

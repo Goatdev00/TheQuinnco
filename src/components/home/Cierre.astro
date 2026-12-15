@@ -75,7 +75,7 @@ const [wide, tall, fallback] = await Promise.all([
   }
 
   h2 {
-    font-size: clamp(2.25rem, min(10.6vw, 6svh), 5rem);
+    font-size: clamp(2.25rem, min(10.6vw, 6 * var(--svh)), 5rem);
     max-width: 13ch;
   }
 

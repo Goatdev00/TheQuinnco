@@ -157,3 +157,103 @@ test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser,
   await expect(page.locator('main a[href^="https://wa.me/"]')).toBeVisible();
   await context.close();
 });
+
+test('en el teléfono, la página no salta cuando la barra del navegador aparece o se va', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Solo en táctil');
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.goto('./');
+  await page.waitForTimeout(1500);
+  await page.evaluate(() => window.scrollTo(0, 2600));
+  const where = () =>
+    page.evaluate(() =>
+      ['#tienda', '[data-casa-contigo]', '#preguntas'].map((s) => {
+        const box = document.querySelector(s)?.getBoundingClientRect();
+        return (box?.top ?? 0) + window.scrollY;
+      }),
+    );
+  const same = async (before: number[]) =>
+    (await where()).forEach((top, i) => expect(Math.abs(top - (before[i] ?? 0))).toBeLessThan(2));
+  const before = await where();
+  // Hay navegadores, como los de dentro de Instagram, donde el alto cambia con la barra.
+  await page.setViewportSize({ width: 390, height: 745 });
+  await page.waitForTimeout(400);
+  await same(before);
+  await page.setViewportSize({ width: 390, height: 664 });
+  await page.waitForTimeout(400);
+  await same(before);
+
+  // Subir no trae una cinta de color: solo queda el carrito.
+  await page.mouse.wheel(0, -400);
+  await page.waitForTimeout(400);
+  await expect(page.locator('[data-cabecera]')).toHaveAttribute('data-estado', 'oculta');
+});
+
+test('la frase de la portada no pisa la bolsa en un iPhone con las barras a la vista', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(!isMobile, 'Solo en táctil');
+  for (const [width, height] of [
+    [375, 553],
+    [390, 664],
+    [430, 740],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page
+      .locator('[data-mano="familiar"] img')
+      .evaluate((img: HTMLImageElement) => img.decode());
+    // Cuenta los píxeles visibles de la foto que quedan debajo de la frase.
+    const share = await page.evaluate(async () => {
+      const img = document.querySelector<HTMLImageElement>('[data-mano="familiar"] img');
+      const text = document.querySelector('[data-compra] p')?.getBoundingClientRect();
+      if (!img || !text) return 1;
+      const box = img.getBoundingClientRect();
+      const canvas = new OffscreenCanvas(Math.round(box.width), Math.round(box.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return 1;
+      ctx.drawImage(
+        await createImageBitmap(await (await fetch(img.currentSrc)).blob()),
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let hits = 0;
+      for (
+        let y = Math.max(0, Math.floor(text.top - box.top));
+        y < Math.min(canvas.height, text.bottom - box.top);
+        y++
+      )
+        for (
+          let x = Math.max(0, Math.floor(text.left - box.left));
+          x < Math.min(canvas.width, text.right - box.left);
+          x++
+        )
+          if ((data[(y * canvas.width + x) * 4 + 3] ?? 0) > 40) hits++;
+      return hits / (text.width * text.height);
+    });
+    // En el iPhone SE se rozan una esquina de la bolsa y el comienzo de la frase.
+    expect(share).toBeLessThan(0.03);
+  }
+});
+
+test('en computador, al subir vuelve la cabecera con el color de la sección', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Solo con pantalla ancha');
+  await page.goto('./');
+  await page.evaluate(() => window.scrollTo(0, 5200));
+  await page.waitForTimeout(300);
+  await page.evaluate(() => window.scrollTo(0, 5100));
+  await page.waitForTimeout(500);
+  const header = page.locator('[data-cabecera]');
+  await expect(header).toHaveAttribute('data-estado', 'cinta');
+  const ribbon = await header.evaluate((el) => getComputedStyle(el).getPropertyValue('--cinta'));
+  expect(ribbon.trim()).not.toBe('');
+});
