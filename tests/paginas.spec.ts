@@ -185,10 +185,17 @@ test('en el teléfono, la página no salta cuando la barra del navegador aparece
   await page.waitForTimeout(400);
   await same(before);
 
-  // Subir no trae una cinta de color: solo queda el carrito.
+  // Subir no trae una cinta de color: quedan la marca y el carrito, cada uno en su pastilla.
   await page.mouse.wheel(0, -400);
   await page.waitForTimeout(400);
   await expect(page.locator('[data-cabecera]')).toHaveAttribute('data-estado', 'oculta');
+
+  // Un toque en la marca y la página vuelve arriba.
+  const brand = page.locator('[data-cabecera] .inicio');
+  await expect(brand).toBeVisible();
+  expect((await brand.boundingBox())?.y ?? -1).toBeGreaterThanOrEqual(0);
+  await brand.tap();
+  await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
 });
 
 test('la frase de la portada no pisa la bolsa en un iPhone con las barras a la vista', async ({
@@ -295,5 +302,54 @@ test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ p
     });
     expect(text, `${width}×${height}: cereal debajo de la frase`).toBe(0);
     expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.3);
+  }
+});
+
+test('la mano izquierda del inicio se ve entera y, en horizontal, su bolsa no pisa el titular', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Los tamaños se ponen a mano');
+  for (const [width, height] of [
+    [390, 664],
+    [762, 780],
+    [844, 390],
+    [1024, 768],
+    [1440, 900],
+    [1920, 1080],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    const img = page.locator('[data-mano="familiar"] img');
+    await img.evaluate((el: HTMLImageElement) => el.decode());
+    await page.waitForTimeout(800);
+    const { hidden, under } = await img.evaluate(async (el: HTMLImageElement) => {
+      const box = el.getBoundingClientRect();
+      const canvas = new OffscreenCanvas(Math.round(box.width), Math.round(box.height));
+      const ctx = canvas.getContext('2d');
+      if (!ctx) return { hidden: 1, under: 1 };
+      ctx.drawImage(
+        await createImageBitmap(await (await fetch(el.currentSrc)).blob()),
+        0,
+        0,
+        canvas.width,
+        canvas.height,
+      );
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      let under = 0;
+      for (const line of document.querySelectorAll('[data-titulo] .linea')) {
+        const range = document.createRange();
+        range.selectNodeContents(line);
+        const text = range.getBoundingClientRect();
+        for (let y = Math.max(0, text.top - box.top); y < text.bottom - box.top; y += 2)
+          for (let x = Math.max(0, text.left - box.left); x < text.right - box.left; x += 2)
+            if (y < canvas.height && x < canvas.width)
+              if ((data[(Math.round(y) * canvas.width + Math.round(x)) * 4 + 3] ?? 0) > 40) under++;
+      }
+      return { hidden: -box.left / box.width, under };
+    });
+    expect(hidden, `${width}×${height}: mano escondida`).toBeLessThan(0.05);
+    // En pantallas horizontales la bolsa va al lado del titular, nunca debajo.
+    if (width > height) expect(under, `${width}×${height}: bolsa debajo del titular`).toBe(0);
   }
 });

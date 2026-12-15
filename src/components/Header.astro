@@ -13,7 +13,7 @@ const links = [
 ---
 
 <header class="cabecera" data-cabecera>
-  <a class="inicio" href={url()}>
+  <a class="inicio" href={url('#contenido')}>
     <Wordmark width="5rem" />
     <span class="oculto">The Quinn Co, inicio</span>
   </a>
@@ -70,13 +70,71 @@ const links = [
     transition: transform 0.35s var(--salida);
   }
 
-  /* Al bajar solo queda el carrito. */
-  .cabecera[data-estado='oculta']:not(:focus-within) :is(.inicio, nav) {
+  /* Al bajar se van el menú y, en pantalla ancha, también la marca. */
+  .cabecera[data-estado='oculta']:not(:focus-within) nav {
     transform: translateY(-5rem);
     visibility: hidden;
     transition:
       transform 0.35s var(--salida),
       visibility 0s 0.35s;
+  }
+
+  @media (width >= 56rem) {
+    .cabecera[data-estado='oculta']:not(:focus-within) .inicio {
+      transform: translateY(-5rem);
+      visibility: hidden;
+      transition:
+        transform 0.35s var(--salida),
+        visibility 0s 0.35s;
+    }
+  }
+
+  /* En el teléfono la marca se queda, en una pastilla igual a la del carrito:
+     un toque y la página vuelve arriba. */
+  .inicio::before {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    top: 50%;
+    left: 0;
+    width: 4.9rem;
+    height: 2.75rem;
+    margin-top: -1.375rem;
+    border-radius: 999px;
+    background: var(--cacao);
+    opacity: 0;
+    transition:
+      opacity 0.3s,
+      background-color 0.3s;
+  }
+
+  .inicio :global(svg) {
+    transform-origin: 0 50%;
+    transition: transform 0.35s var(--salida);
+  }
+
+  @media (width < 56rem) {
+    .cabecera[data-estado='oculta'] .inicio {
+      --logo-acento: var(--mostaza);
+      color: var(--vainilla);
+    }
+
+    .cabecera[data-estado='oculta'] .inicio::before {
+      opacity: 1;
+    }
+
+    .cabecera[data-estado='oculta'] .inicio :global(svg) {
+      transform: translateX(0.7rem) scale(0.7);
+    }
+
+    .cabecera[data-estado='oculta'][data-tono='oscuro'] .inicio {
+      --logo-acento: #694c36;
+      color: var(--cacao);
+    }
+
+    .cabecera[data-estado='oculta'][data-tono='oscuro'] .inicio::before {
+      background: var(--mostaza);
+    }
   }
 
   :global(html:not(.js)) .cabecera {
@@ -86,6 +144,8 @@ const links = [
   @media (prefers-reduced-motion: reduce) {
     .cabecera::before,
     .inicio,
+    .inicio::before,
+    .inicio :global(svg),
     nav {
       transition: none;
     }
@@ -103,6 +163,8 @@ const links = [
   }
 
   .inicio {
+    position: relative;
+    isolation: isolate;
     display: grid;
     place-items: center start;
     min-height: 2.75rem;

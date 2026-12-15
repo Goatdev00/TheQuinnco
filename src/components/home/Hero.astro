@@ -160,9 +160,9 @@ import { claims } from '@/config/site';
       text-align: center;
     }
 
+    /* Tan grande como quepa a la izquierda del titular, con la mano entera a la vista. */
     .grande {
-      width: min(35vw, 62 * var(--svh));
-      left: -9vw;
+      --w: min(35vw, 62 * var(--svh), (50vw - var(--col) / 2 - 1.5rem) / 0.96);
       top: calc(25 * var(--svh));
     }
 
