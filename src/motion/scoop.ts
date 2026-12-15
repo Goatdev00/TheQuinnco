@@ -1,5 +1,5 @@
 import { gsap } from 'gsap';
-import { cluster, ring, seeded, SPRITE_HALF } from './pieces';
+import { cluster, seeded, SPRITE_HALF } from './pieces';
 
 /** Qué tan abajo queda el cereal dentro del bowl en cada nivel. */
 const LEVELS = [
@@ -41,9 +41,8 @@ export function scoopScene(section: HTMLElement, still: boolean): void {
     const width = rain.clientWidth;
     const drops = Array.from({ length: 22 }, () => {
       const r = width * (0.02 + random() * 0.016);
-      const isRing = random() < 0.2;
-      const drop = isRing ? ring(r * 0.7) : cluster(r, random);
-      const size = r * SPRITE_HALF * 2 * (isRing ? 0.7 : 1);
+      const drop = cluster(r, random);
+      const size = r * SPRITE_HALF * 2;
       drop.style.cssText = `position:absolute;left:0;top:0;width:${size}px;height:${size}px;visibility:hidden`;
       return drop;
     });

@@ -4,7 +4,7 @@
  * cada mitad sigue a la suya, y si devuelves el scroll, vuelve a su sitio.
  */
 import Matter from 'matter-js';
-import { cluster, ring, seeded, SPRITE_HALF } from './pieces';
+import { cluster, seeded, SPRITE_HALF } from './pieces';
 
 const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
 
@@ -121,15 +121,14 @@ export class Crunch {
       ),
     ]);
 
-    const count = small ? 38 : Math.min(105, Math.round(w / 13));
+    // Mismo volumen que cuando 1 de cada 5 piezas era un anillo, más pequeño.
+    const count = small ? 33 : Math.min(92, Math.round(w / 15));
     for (let i = 0; i < count; i++) {
-      const isRing = random() < 0.2;
-      const size = (small ? 11 : 15) + random() * (small ? 10 : 17);
-      const r = isRing ? size * 0.62 : size;
+      const r = (small ? 11 : 15) + random() * (small ? 10 : 17);
       let lane = 0.06 + random() * 0.88;
       // En pantallas anchas cae a los lados del titular.
       if (!small) lane = random() < 0.5 ? 0.08 + random() * 0.28 : 0.6 + random() * 0.3;
-      const body = Bodies.circle(w * lane, -40 - random() * h * 0.62, r * (isRing ? 0.86 : 0.92), {
+      const body = Bodies.circle(w * lane, -40 - random() * h * 0.62, r * 0.92, {
         restitution: 0.28,
         friction: 0.55,
         density: 0.002,
@@ -138,7 +137,7 @@ export class Crunch {
       });
       this.pieces.push({
         body,
-        sprite: isRing ? ring(r, this.density) : cluster(r, random, this.density),
+        sprite: cluster(r, random, this.density),
         half: r * SPRITE_HALF,
         radius: r,
         lift: random(),

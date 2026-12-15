@@ -18,11 +18,12 @@
 
 La portada no muestra un paquete en el centro: muestra el combo. Una mano entra por la izquierda con la bolsa que se queda en casa, otra entra por la derecha con la que va contigo, y el cereal cae entre las dos.
 
-La firma visual es **el anillo del germen**. Cuando la quinoa se abre, suelta un anillito con cola. Se ve en las fotos macro, está en el patrón del empaque y es la forma de la Q. En el sitio aparece en tres lugares y en ninguno más:
+La firma visual es **el anillo del germen**. Cuando la quinoa se abre, suelta un anillito con cola. Se ve en las fotos macro, está en el patrón del empaque y es la forma de la Q. En el sitio aparece en dos lugares y en ninguno más:
 
-1. Entre las piezas que caen en el hero.
-2. Como máscara que abre la escena "Contigo".
-3. En el contador del carrito, que es un anillo al que le falta un mordisco.
+1. Como máscara que abre la escena "Contigo".
+2. En el contador del carrito, que es un anillo al que le falta un mordisco.
+
+El cereal que cae, en el hero y en el scoop, son solo racimos: la marca pidió quitar los anillos sueltos.
 
 ## El hero construido
 
@@ -37,7 +38,7 @@ El primer planteamiento, sí: bolsa al centro, titular grande y hojuelas cayendo
 | Antes | Ahora | Por qué ya no es intercambiable |
 |---|---|---|
 | Una bolsa centrada | Dos manos con los dos tamaños | La portada es la oferta: casa + contigo |
-| Migas genéricas | Racimos de quinoa con el anillo del germen | Solo este cereal tiene esa forma |
+| Migas genéricas | Racimos de quinoa | Solo este cereal tiene esa forma |
 | Foto recortada sobre un color parecido | Página del mismo `#E9A739` que el fondo de estudio | Las manos salen del borde de la pantalla |
 | Titular que describe el producto | Una pregunta, con "aburrido?" más grande y saltando | El chiste está en la palabra: dice aburrido y se mueve |
 | El cereal tapaba el texto y el botón | Rebota en las bolsas y se apila abajo, siempre detrás del texto | Se probó en la maqueta: sin esa regla, el botón se perdía |
@@ -204,7 +205,7 @@ Móvil                                  Escritorio
 | Después | Las piezas duermen. Despiertan al arrastrarlas o con un scroll brusco, que las sacude hacia arriba |
 | Al salir | Pausa total del motor y del canvas |
 
-- **Piezas:** 38 en móvil y 105 en escritorio, dentro de tus máximos (40 y 120). Dibujadas una vez como sprites; 4 de cada 5 son racimos y 1 es anillo.
+- **Piezas:** 33 en móvil y 92 en escritorio, dentro de tus máximos (40 y 120). Dibujadas una vez como sprites; todas son racimos.
 - **Por qué procedurales:** probé recortarlas de las fotos. Los racimos sueltos miden 130 px o menos y quedan con huecos y bordes rotos.
 - **Arrastre:** solo sobre las piezas. El gesto vertical siempre hace scroll.
 - **Movimiento reducido:** la misma composición con el cereal ya apilado, como imagen fija.

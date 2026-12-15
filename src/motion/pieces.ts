@@ -1,5 +1,5 @@
 /**
- * Cereal dibujado: racimos de quinoa y el anillo que suelta el germen al abrirse.
+ * Cereal dibujado: racimos de quinoa, sin anillos sueltos.
  * Los colores están medidos sobre la foto macro. Cada pieza se dibuja una sola
  * vez en su propio canvas y después solo se copia.
  */
@@ -71,36 +71,5 @@ export function cluster(r: number, random: Random, density = 2): HTMLCanvasEleme
       ctx.fillRect(g.x + Math.cos(a) * d, g.y + Math.sin(a) * d, r * 0.035, r * 0.035);
     }
   }
-  if (random() < 0.45) {
-    const a = random() * Math.PI * 2;
-    ctx.lineCap = 'round';
-    ctx.lineWidth = r * 0.09;
-    ctx.strokeStyle = '#b07842';
-    ctx.beginPath();
-    ctx.arc(Math.cos(a) * r * 0.4, Math.sin(a) * r * 0.35, r * 0.2, a, a + 4.4);
-    ctx.stroke();
-  }
-  return canvas;
-}
-
-export function ring(r: number, density = 2): HTMLCanvasElement {
-  const [canvas, ctx] = sheet(r * SPRITE_HALF, density);
-  ctx.lineCap = 'round';
-  for (const [width, color, drop] of [
-    [0.26, '#6e3f22', 0.05],
-    [0.2, '#a86c38', 0],
-  ] as const) {
-    ctx.lineWidth = r * width;
-    ctx.strokeStyle = color;
-    ctx.beginPath();
-    ctx.arc(0, r * drop, r * 0.7, 0.35, 5.6);
-    ctx.quadraticCurveTo(r * 0.7, -r * 0.2, r * 1.02, -r * 0.42 + r * drop);
-    ctx.stroke();
-  }
-  ctx.lineWidth = r * 0.05;
-  ctx.strokeStyle = '#ddae77';
-  ctx.beginPath();
-  ctx.arc(0, -r * 0.02, r * 0.73, 3.5, 5);
-  ctx.stroke();
   return canvas;
 }
