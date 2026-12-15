@@ -18,12 +18,11 @@
 
 La portada no muestra un paquete en el centro: muestra el combo. Una mano entra por la izquierda con la bolsa que se queda en casa, otra entra por la derecha con la que va contigo, y el cereal cae entre las dos.
 
-La firma visual es **el anillo del germen**. Cuando la quinoa se abre, suelta un anillito con cola. Se ve en las fotos macro, está en el patrón del empaque y es la forma de la Q. En el sitio aparece en dos lugares y en ninguno más:
+El anillo del germen, el anillito con cola que suelta la quinoa al abrirse, está en las fotos macro, en el patrón del empaque y en la Q del logo. En el sitio no se dibuja: la marca pidió quitarlo.
 
-1. Como máscara que abre la escena "Contigo".
-2. En el contador del carrito, que es un anillo al que le falta un mordisco.
-
-El cereal que cae, en el hero y en el scoop, son solo racimos: la marca pidió quitar los anillos sueltos.
+- El cereal que cae, en el hero y en el scoop, son solo racimos.
+- La escena "Contigo" se abre con un círculo mostaza liso.
+- El contador del carrito es un círculo lleno con el número.
 
 ## El hero construido
 
@@ -53,7 +52,7 @@ Medida sobre las fotos, no elegida de una carta.
 | **Cacao** | `#3D251C` | Sombra del cereal en el macro | Texto, botones, manifiesto |
 | **Canela** | `#966859` | Fondo plano de las fotos café | "En casa" |
 | **Vainilla** | `#ECECD4` | Camiseta de Aleja | Superficie clara: tienda, preguntas, checkout |
-| **Germen** | `#986435` | Anillo de la quinoa en el macro | Solo piezas dibujadas, nunca texto |
+| **Germen** | `#986435` | Anillo de la quinoa en el macro | Solo piezas dibujadas, nunca texto. Hoy sin uso |
 | **Sello** | `#2A272E` | Octágono del empaque | Solo el sello |
 
 Contraste WCAG calculado:
@@ -218,10 +217,10 @@ Escena fijada de 150 % del alto de pantalla.
 |---|---|
 | 0–25 % | Canela. La bolsa de 300 g en dos manos, bowl arriba. "En casa" |
 | 25–60 % | La bolsa baja de tamaño al 52 % con Flip y, en el cruce, se convierte en la de 50 g |
-| 35–75 % | Un **anillo** nace detrás de la bolsa y se abre hasta cubrir la pantalla: adentro es mostaza |
+| 35–75 % | Un **círculo mostaza** nace detrás de la bolsa y se abre hasta cubrir la pantalla |
 | 75–100 % | La mini sale del bolso blanco. "Contigo". Aparece "Se acaba, se rellena" |
 
-- El anillo se hace escalando una capa con `transform`, no con `clip-path`.
+- El círculo se hace escalando una capa con `transform`, no con `clip-path`.
 - **Movimiento reducido o sin JS:** dos bloques apilados, uno canela y otro mostaza, con las mismas fotos y textos.
 
 ## Storyboard 3 · Scoop
@@ -240,7 +239,7 @@ Escena fijada de 150 % del alto de pantalla.
 
 | Elemento | Comportamiento |
 |---|---|
-| Agregar al carrito | La bolsa vuela al contador, que pierde un mordisco y se recompone |
+| Agregar al carrito | La bolsa vuela al contador, que da un salto |
 | Botón principal | Magnético solo con puntero fino |
 | Marquesina | "Crunch que te cuida" cambia de velocidad con el scroll. Lleva botón de pausa |
 | Tienda y ficha | La foto se transforma entre páginas con `view-transition-name` |

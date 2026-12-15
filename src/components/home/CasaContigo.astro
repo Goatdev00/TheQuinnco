@@ -37,7 +37,7 @@ import Foto from '@/components/Foto.astro';
       </div>
     </article>
 
-    <div class="anillo" data-anillo-mascara aria-hidden="true"></div>
+    <div class="circulo" data-circulo aria-hidden="true"></div>
 
     <article class="contigo mostaza" data-contigo data-tono="claro">
       <div class="lado">
@@ -161,7 +161,7 @@ import Foto from '@/components/Foto.astro';
     transform: rotate(40deg);
   }
 
-  .anillo,
+  .circulo,
   .viajera {
     display: none;
   }
@@ -210,26 +210,13 @@ import Foto from '@/components/Foto.astro';
     left: max(50% - 0.59 * var(--w), 100% - var(--w));
   }
 
-  .cc:global(.armada) .anillo {
+  .cc:global(.armada) .circulo {
     display: block;
     position: absolute;
     z-index: 2;
     width: 100vmax;
     height: 100vmax;
-  }
-
-  /* Dos círculos, uno dentro del otro: una sombra de este tamaño trababa el primer cuadro. */
-  .anillo::before,
-  .anillo::after {
-    content: '';
-    position: absolute;
-    inset: -1.4vmax;
     border-radius: 50%;
-    background: var(--germen);
-  }
-
-  .anillo::after {
-    inset: 0;
     background: var(--mostaza);
   }
 
@@ -250,7 +237,7 @@ import Foto from '@/components/Foto.astro';
     inset: 0;
   }
 
-  .cc:global(.cerca) :is(.anillo, .viajera, .bolso, .letra, .manos-bowl) {
+  .cc:global(.cerca) :is(.circulo, .viajera, .bolso, .letra, .manos-bowl) {
     will-change: transform, opacity;
   }
 

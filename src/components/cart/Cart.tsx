@@ -49,10 +49,7 @@ export default function Cart({ thumbs, shipping }: Props) {
         }}
       >
         <span>Carrito</span>{' '}
-        <span class="anillo" data-anillo>
-          <svg viewBox="0 0 36 36" aria-hidden="true">
-            <path d="M30.4 23.3A13.5 13.5 0 1 1 30.8 13.6" />
-          </svg>
+        <span class="contador" data-contador>
           <b>{shown}</b>
         </span>{' '}
         <span class="oculto">{shown === 1 ? 'producto' : 'productos'}</span>

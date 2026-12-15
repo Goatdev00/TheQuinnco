@@ -150,9 +150,9 @@ export function marquee(): void {
   });
 }
 
-/** La bolsa vuela al carrito y el contador pierde un mordisco. */
+/** La bolsa vuela al carrito y el contador da un salto. */
 export function flyToCart(image: string, source: Element): void {
-  const target = document.querySelector<HTMLElement>('[data-anillo]');
+  const target = document.querySelector<HTMLElement>('[data-contador]');
   if (!target) return;
   const from = source.getBoundingClientRect();
   const to = target.getBoundingClientRect();
@@ -168,9 +168,9 @@ export function flyToCart(image: string, source: Element): void {
     .timeline({
       onComplete: () => {
         bag.remove();
-        target.classList.remove('muerde');
+        target.classList.remove('salta');
         void target.offsetWidth;
-        target.classList.add('muerde');
+        target.classList.add('salta');
       },
     })
     .set(bag, { x, y, rotation: -6 })
