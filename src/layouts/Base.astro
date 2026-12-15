@@ -84,16 +84,20 @@ const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`
       if (matchMedia('(hover: none) and (pointer: coarse)').matches) {
         const root = document.documentElement;
         const modern = CSS.supports('height', '1svh');
+        // Una regla invisible del alto chico de la pantalla. Medirla no toca la página:
+        // cambiar el alto de <html> para medir obligaba a rehacer el diseño dos veces.
+        const probe = document.createElement('i');
+        probe.style.cssText =
+          'position:fixed;top:0;left:0;width:0;height:100svh;visibility:hidden;pointer-events:none';
+        if (modern) root.append(probe);
         let width = 0;
         let height = 0;
         const measure = () => {
-          const same = root.clientWidth === width;
+          const same = innerWidth === width;
           if (same && scrollY > 4) return;
-          root.style.height = modern ? '100svh' : '';
-          const next = modern ? root.getBoundingClientRect().height : innerHeight;
-          root.style.height = '';
+          const next = modern ? probe.getBoundingClientRect().height : innerHeight;
           if (next < 200 || (same && next >= height)) return;
-          width = root.clientWidth;
+          width = innerWidth;
           height = next;
           root.style.setProperty('--svh', `${next / 100}px`);
         };

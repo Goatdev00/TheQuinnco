@@ -128,6 +128,10 @@ export class Crunch {
     const area = small ? 800 : 2250;
     const most = small ? (w < 600 ? 40 : 92) : 120;
     const count = Math.round(Math.max(12, Math.min(most, (w * room) / area)));
+    // Pocas piezas dibujadas, del tamaño mayor, que se reparten giradas y a escala:
+    // dibujar una por pieza congelaba el arranque en equipos lentos.
+    const look = seeded(11);
+    const pool = Array.from({ length: 16 }, () => cluster(small ? 21 : 32, look, this.density));
     for (let i = 0; i < count; i++) {
       const r = (small ? 11 : 15) + random() * (small ? 10 : 17);
       let lane = 0.06 + random() * 0.88;
@@ -142,7 +146,7 @@ export class Crunch {
       });
       this.pieces.push({
         body,
-        sprite: cluster(r, random, this.density),
+        sprite: pool[i % pool.length] as HTMLCanvasElement,
         half: r * SPRITE_HALF,
         radius: r,
         lift: random(),

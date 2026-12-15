@@ -204,7 +204,7 @@ Móvil                                  Escritorio
 | Después | Las piezas duermen. Despiertan al arrastrarlas o con un scroll brusco, que las sacude hacia arriba |
 | Al salir | Pausa total del motor y del canvas |
 
-- **Piezas:** las que caben entre el fondo y el botón, sin tapar la frase: 37 en un celular de 390 × 664, 86 en una ventana de 760 px de ancho y 106 en 1440 × 900. Máximos: 40 en teléfono y 120 en escritorio. Dibujadas una vez como sprites; todas son racimos.
+- **Piezas:** las que caben entre el fondo y el botón, sin tapar la frase: 37 en un celular de 390 × 664, 86 en una ventana de 760 px de ancho y 106 en 1440 × 900. Máximos: 40 en teléfono y 120 en escritorio. Todas son racimos: 16 dibujos hechos al arrancar, que se reparten girados y a escala. Dibujar uno por pieza congelaba unos 300 ms el arranque en un portátil lento.
 - **Por qué procedurales:** probé recortarlas de las fotos. Los racimos sueltos miden 130 px o menos y quedan con huecos y bordes rotos.
 - **Arrastre:** solo sobre las piezas. El gesto vertical siempre hace scroll.
 - **Movimiento reducido:** la misma composición con el cereal ya apilado, como imagen fija.
