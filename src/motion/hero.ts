@@ -38,7 +38,9 @@ export async function mountCereal(
   let crunch: Crunch | null = null;
   const build = () => {
     crunch?.destroy();
-    crunch = new Engine({ canvas, stage, ledges: findLedges(stage), still });
+    const buy = stage.querySelector<HTMLElement>('[data-compra]');
+    const room = buy ? stage.clientHeight - buy.offsetTop - buy.offsetHeight : 0;
+    crunch = new Engine({ canvas, stage, ledges: findLedges(stage), room, still });
     onBuild?.(crunch);
   };
   build();

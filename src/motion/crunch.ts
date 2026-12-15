@@ -35,6 +35,8 @@ interface Options {
   stage: HTMLElement;
   /** Bordes superiores de las bolsas, en coordenadas del escenario. */
   ledges: Ledge[];
+  /** Alto libre entre el fondo y el botón: hasta ahí llega el montón. */
+  room: number;
   /** Sin animación: el cereal aparece ya apilado. */
   still: boolean;
 }
@@ -95,7 +97,7 @@ export class Crunch {
   }
 
   private build(): void {
-    const { canvas, stage, ledges, still } = this.options;
+    const { canvas, stage, ledges, still, room } = this.options;
     const { clientWidth: w, clientHeight: h } = stage;
     this.width = w;
     this.height = h;
@@ -121,8 +123,11 @@ export class Crunch {
       ),
     ]);
 
-    // Mismo volumen que cuando 1 de cada 5 piezas era un anillo, más pequeño.
-    const count = small ? 33 : Math.min(92, Math.round(w / 15));
+    // Tanto cereal como quepa debajo del botón, sin tapar la frase. Cada pieza, ya
+    // apilada, ocupa en promedio ese tanto de área. En el teléfono, máximo 40 piezas.
+    const area = small ? 800 : 2250;
+    const most = small ? (w < 600 ? 40 : 92) : 120;
+    const count = Math.round(Math.max(12, Math.min(most, (w * room) / area)));
     for (let i = 0; i < count; i++) {
       const r = (small ? 11 : 15) + random() * (small ? 10 : 17);
       let lane = 0.06 + random() * 0.88;

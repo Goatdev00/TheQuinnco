@@ -257,3 +257,43 @@ test('en computador, al subir vuelve la cabecera con el color de la sección', a
   const ribbon = await header.evaluate((el) => getComputedStyle(el).getPropertyValue('--cinta'));
   expect(ribbon.trim()).not.toBe('');
 });
+
+test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ page, isMobile }) => {
+  test.skip(isMobile, 'Los tamaños se ponen a mano');
+  // Con movimiento reducido el cereal aparece ya apilado, siempre igual.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  for (const [width, height] of [
+    [375, 553],
+    [390, 664],
+    [762, 780],
+    [1024, 768],
+    [1440, 900],
+  ] as const) {
+    await page.setViewportSize({ width, height });
+    await page.goto('./');
+    await page.waitForTimeout(1500);
+    const { text, below } = await page.evaluate(() => {
+      const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
+      const words = document.querySelector('[data-compra] p')?.getBoundingClientRect();
+      const button = document.querySelector('[data-compra] .boton')?.getBoundingClientRect();
+      const ctx = canvas?.getContext('2d');
+      if (!canvas || !words || !button || !ctx) return { text: 1, below: 0 };
+      const scale = canvas.width / canvas.getBoundingClientRect().width;
+      const { data } = ctx.getImageData(0, 0, canvas.width, canvas.height);
+      const solid = (x: number, y: number) =>
+        (data[(Math.round(y * scale) * canvas.width + Math.round(x * scale)) * 4 + 3] ?? 0) > 128;
+      let hits = 0;
+      for (let y = words.top; y < words.bottom; y += 2)
+        for (let x = words.left; x < words.right; x += 2) if (solid(x, y)) hits++;
+      let pile = 0;
+      for (let y = button.bottom; y < innerHeight; y += 2)
+        for (let x = 0; x < innerWidth; x += 2) if (solid(x, y)) pile++;
+      return {
+        text: hits / ((words.width / 2) * (words.height / 2)),
+        below: pile / ((innerWidth / 2) * ((innerHeight - button.bottom) / 2)),
+      };
+    });
+    expect(text, `${width}×${height}: cereal debajo de la frase`).toBe(0);
+    expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.3);
+  }
+});
