@@ -102,8 +102,10 @@ import { claims } from '@/config/site';
   }
 
   .grande {
-    width: min(68vw, 30 * var(--svh));
-    left: -2.1rem;
+    --w: min(68vw, 30 * var(--svh));
+    width: var(--w);
+    /* Solo se esconde el borde de la muñeca, en proporción a la foto: la mano se ve entera. */
+    left: calc(var(--w) * -0.03);
     top: calc(35 * var(--svh));
   }
 
