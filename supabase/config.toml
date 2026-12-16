@@ -1,0 +1,11 @@
+# Configuración mínima para la CLI de Supabase. Lo que no está aquí usa sus valores por defecto.
+project_id = "thequinnco"
+
+# El navegador y Bold llaman estas funciones sin sesión de Supabase, así que no se les pide
+# JWT. Cada una se cuida sola: bold-checkout solo encuentra un pedido con su código y su
+# celular, y bold-webhook revisa la firma de Bold.
+[functions.bold-checkout]
+verify_jwt = false
+
+[functions.bold-webhook]
+verify_jwt = false

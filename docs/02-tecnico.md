@@ -88,7 +88,7 @@ Medido con esbuild, minificado y con gzip:
 
 ## Imágenes y video
 
-- Un manifiesto (`scripts/media/manifest.ts`) dice qué archivo se usa, con qué nombre y con qué texto alternativo.
+- Un manifiesto (`scripts/media/manifest.mjs`) dice qué archivo se usa, con qué nombre y con qué texto alternativo.
 - Imágenes a 480, 768, 1080, 1600 y 2000 px, en AVIF y WebP, con `<Picture>` de Astro.
 - Las dos piezas del hero pesan **49 KB y 34 KB** en AVIF, medidas: menos de la mitad del límite de 180 KB.
 - La mostaza de la página y la de los recortes no tienen que coincidir tras comprimir, porque los recortes llevan transparencia.
@@ -97,7 +97,6 @@ Medido con esbuild, minificado y con gzip:
 | Video | Duración | Límite |
 |---|---|---|
 | mini-loop | 8 s | 2,5 MB |
-| besties-loop | ~8 s | 2,5 MB |
 | combo | 29 s | 8 MB |
 | scoop | 22 s | 8 MB |
 
@@ -167,12 +166,16 @@ Los datos personales no se guardan en `localStorage`. El resumen vive en `sessio
 - `externo`: queda implementado, pero hoy la tienda de destino está caída.
 - `pasarela`: solo la interfaz, hasta que elijas proveedor.
 
+El pago en línea con Bold no es otro modo: es un medio de pago más del pedido, junto a WhatsApp. Se muestra con Supabase y `PUBLIC_PAGOS_BOLD=1`. Está en `src/lib/checkout/methods.ts` y `bold.ts`.
+
 ## Supabase (opcional, Fase 5)
 
 - Sin variables, el código no hace ninguna llamada.
 - `products`, `orders` y `subscribers` con RLS, sin políticas de lectura para `anon`.
 - `create_order` es `security definer` con `search_path` vacío: valida SKU y cantidades (1 a 20), recalcula con los precios de la base y devuelve solo el código. Si un producto tiene el precio por confirmar, el pedido se guarda con total nulo. Repetir un código no duplica el pedido.
 - `subscribers` exige consentimiento y fecha. Honeypot en el formulario y restricciones de formato en la base.
+- Después llegaron los envíos, el pago con Bold y los eventos. `create_order` también toma el envío de `shipping_zones`. La Edge Function `bold-checkout` pide el valor a la base (`start_bold_payment`) y lo firma con la llave secreta de Bold; `bold-webhook` anota cada aviso de Bold (`record_bold_event`, tabla `payment_events`). Los eventos van en `events` y sus fotos en el bucket `eventos`; solo los cambia quien está en `private.admins`.
+- Puesta en marcha, secretos de Bold y estados del pago: `docs/04-supabase-y-bold.md`.
 
 ## Pruebas
 
@@ -193,8 +196,10 @@ Según la guía vigente de Astro: `actions/checkout@v7`, `withastro/action@v6` y
 Pasos manuales, una sola vez:
 
 1. **Settings → Pages → Source:** GitHub Actions.
-2. **Settings → Secrets and variables → Actions → Variables:** `SITE_URL` y `BASE_PATH`. Si hay Supabase, sus dos variables `PUBLIC_`.
+2. **Settings → Secrets and variables → Actions → Variables:** `SITE_URL` y `BASE_PATH`. Si hay Supabase, `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY`; con el pago en línea, también `PUBLIC_PAGOS_BOLD` = `1`. Los pasos completos están en `docs/04-supabase-y-bold.md`.
 3. **Con dominio propio:** registrarlo en Settings → Pages, apuntar el DNS, y listo: el flujo ya usa `https://thequinnco.co` sin `BASE_PATH`.
+
+Además de cada cambio en `main`, el flujo publica solo una vez al día (`schedule` en `deploy.yml`): trae al HTML los eventos nuevos y mantiene despierto el proyecto gratuito de Supabase.
 
 `thequinn.co`, el dominio de la tienda anterior en Shopify, no se toca.
 

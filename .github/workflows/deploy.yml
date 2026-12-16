@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+  # Una vez al día, a las 6:00 a. m. de Colombia: trae los eventos nuevos al HTML y mantiene
+  # despierto el proyecto gratuito de Supabase, que se pausa tras siete días sin actividad.
+  # Si cambias la hora, cámbiala también en DAILY (src/components/admin/Admin.tsx) y en la guía.
+  schedule:
+    - cron: '0 11 * * *'
 
 permissions:
   contents: read
@@ -20,11 +25,20 @@ env:
   BASE_PATH: ${{ vars.BASE_PATH }}
   PUBLIC_SUPABASE_URL: ${{ vars.PUBLIC_SUPABASE_URL }}
   PUBLIC_SUPABASE_PUBLISHABLE_KEY: ${{ vars.PUBLIC_SUPABASE_PUBLISHABLE_KEY }}
+  PUBLIC_PAGOS_BOLD: ${{ vars.PUBLIC_PAGOS_BOLD }}
   ASTRO_TELEMETRY_DISABLED: 1
 
 jobs:
   revisar:
     runs-on: ubuntu-latest
+    # Las pruebas usan el sitio sin backend: así no crean pedidos falsos en la base real y no
+    # cambian con el pago en línea. playwright.config.ts se detiene si estas variables tienen
+    # valor o si dist/ se construyó con Supabase. `registro` prueba Supabase y Bold con datos de
+    # mentira. `construir` sí usa las variables reales.
+    env:
+      PUBLIC_SUPABASE_URL: ''
+      PUBLIC_SUPABASE_PUBLISHABLE_KEY: ''
+      PUBLIC_PAGOS_BOLD: ''
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7

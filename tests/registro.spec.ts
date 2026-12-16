@@ -5,17 +5,25 @@ test('registra el pedido sin enviar precios', async ({ page }) => {
   await catchWhatsapp(page);
   let body: Record<string, unknown> | null = null;
   await page.route('https://prueba.supabase.test/**', (route) => {
-    if (route.request().method() === 'POST') body = route.request().postDataJSON();
+    if (route.request().url().endsWith('/rpc/create_order')) body = route.request().postDataJSON();
     return route.fulfill({ json: 'TQC-ABCDEF', headers: { 'access-control-allow-origin': '*' } });
   });
   await page.goto('./');
   await add(page, 'pack-7');
   await page.goto('checkout/');
   await fillForm(page);
+  await page.getByRole('radio', { name: /Pedir por WhatsApp/ }).check();
   await page.getByRole('button', { name: 'Enviar pedido por WhatsApp' }).click();
   await page.waitForURL('https://wa.me/**');
-  expect(body).toMatchObject({ p_items: [{ sku: 'pack-7', quantity: 1 }], p_phone: '3001234567' });
-  expect(JSON.stringify(body)).not.toContain('59800');
+  expect(body).toMatchObject({
+    p_items: [{ sku: 'pack-7', quantity: 1 }],
+    p_phone: '3001234567',
+    p_city: 'Cali',
+    p_zone: 'principal',
+    p_payment: 'whatsapp',
+  });
+  // Ni precios ni envío: la base los calcula con los suyos.
+  expect(JSON.stringify(body)).not.toMatch(/59800|18000|77800/);
 });
 
 for (const [name, fail] of [
@@ -31,7 +39,13 @@ for (const [name, fail] of [
     await add(page, 'mini-50');
     await page.goto('checkout/');
     await fillForm(page);
+    await page.getByRole('radio', { name: /Pedir por WhatsApp/ }).check();
     await page.getByRole('button', { name: 'Enviar pedido por WhatsApp' }).click();
+    // Mientras espera a la base, el pedido ya está hecho: las cantidades no se pueden cambiar.
+    if (fail === 'hang')
+      await expect(
+        page.locator('.resumen').getByRole('button', { name: 'Quitar uno de Baby pack' }),
+      ).toBeDisabled();
     await page.waitForURL('https://wa.me/**', { timeout: 8000 });
   });
 

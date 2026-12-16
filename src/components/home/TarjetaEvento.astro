@@ -1,0 +1,115 @@
+---
+/**
+ * Un evento del portafolio. La foto va en el slot. La misma tarjeta, vacía, sirve de molde
+ * para los eventos que llegan de Supabase en el navegador (ver Eventos.astro).
+ */
+interface Props {
+  id: string;
+  /** `AAAA-MM-DD`, para ordenar. */
+  date: string | null;
+  name: string;
+  meta: string;
+  summary: string | null;
+  /** Evento de Supabase: cambia si el admin lo edita. */
+  signature?: string;
+  /** Evento fijo del repositorio: el navegador no lo quita. */
+  fixed?: boolean;
+}
+
+const { id, date, name, meta, summary, signature, fixed = false } = Astro.props;
+---
+
+<li
+  class="evento"
+  data-evento={id}
+  data-fecha={date ?? ''}
+  data-firma={signature}
+  data-fijo={fixed ? '' : undefined}
+>
+  <article>
+    <div class="foto" data-foto>
+      <slot />
+    </div>
+    <div class="texto">
+      <h3 data-nombre>{name}</h3>
+      <p class="donde" data-donde hidden={!meta}>
+        {meta}
+      </p>
+      <p class="resumen" data-resumen hidden={!summary}>
+        {summary}
+      </p>
+    </div>
+  </article>
+</li>
+
+<style>
+  .evento {
+    flex: none;
+    width: clamp(15rem, 72vw, 22rem);
+    scroll-snap-align: start;
+  }
+
+  article {
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--vainilla);
+    color: var(--cacao);
+  }
+
+  .foto {
+    aspect-ratio: 1;
+    overflow: hidden;
+    background: color-mix(in srgb, var(--cacao) 12%, var(--vainilla));
+  }
+
+  .foto :global(img),
+  .foto :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  /* Todas las tarjetas miden lo mismo: un evento nuevo, o con más texto, no mueve la página. */
+  .texto {
+    display: grid;
+    align-content: start;
+    gap: 0.35rem;
+    height: 12.5rem;
+    padding: 1rem 1.25rem 1.25rem;
+    overflow: hidden;
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    line-height: 1.1;
+  }
+
+  .texto p {
+    font-size: var(--t-small);
+    line-height: 1.35;
+    text-align: start;
+    hyphens: manual;
+  }
+
+  .donde {
+    font-weight: 700;
+  }
+
+  :is(h3, .donde, .resumen) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    overflow: hidden;
+  }
+
+  .resumen {
+    -webkit-line-clamp: 3;
+    line-clamp: 3;
+  }
+
+  [hidden] {
+    display: none;
+  }
+</style>

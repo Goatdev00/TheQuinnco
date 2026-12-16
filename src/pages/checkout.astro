@@ -1,7 +1,7 @@
 ---
 import Checkout from '@/components/checkout/Checkout';
-import { site } from '@/config/site';
 import Base from '@/layouts/Base.astro';
+import { shippingSummary } from '@/lib/shipping';
 import { getThumbs } from '@/lib/thumbs';
 import { whatsappLink } from '@/lib/whatsapp';
 
@@ -10,7 +10,7 @@ const contact = whatsappLink('Hola, quiero hacer un pedido.');
 
 <Base
   title="Tu pedido"
-  description="Revisa tu carrito y envía el pedido por WhatsApp."
+  description="Revisa tu carrito, elige la ciudad de entrega y termina tu pedido."
   path="checkout"
   surface="vainilla"
   theme="#ececd4"
@@ -18,7 +18,7 @@ const contact = whatsappLink('Hola, quiero hacer un pedido.');
 >
   <div class="ancho pagina" data-tono="claro">
     <h1>Tu pedido</h1>
-    <Checkout client:load thumbs={await getThumbs()} shipping={site.shipping} />
+    <Checkout client:load thumbs={await getThumbs()} shipping={shippingSummary} />
     <noscript>
       <p class="lead">Este formulario necesita JavaScript.</p>
       {contact && (

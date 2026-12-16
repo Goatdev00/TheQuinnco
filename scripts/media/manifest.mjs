@@ -70,18 +70,4 @@ export const videos = [
     maxMB: 8,
     posterAt: 1,
   },
-  {
-    name: 'besties-loop',
-    src: 'VIDEOS BESTIES/RECAP BESTIES.mp4',
-    // Solo tomas de producto y manos. Sin audio por derechos de la música.
-    cuts: [
-      [1.3, 2.7],
-      [17.3, 18],
-      [24, 25.3],
-      [43.3, 44],
-    ],
-    audio: false,
-    maxMB: 2.5,
-    posterAt: 0.5,
-  },
 ];

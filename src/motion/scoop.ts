@@ -11,7 +11,7 @@ const LEVELS = [
 const COPY = [
   { count: 'El bowl está vacío.', action: 'Servir un scoop' },
   { count: '1 scoop. Falta uno.', action: 'Servir otro scoop' },
-  { count: '2 scoops: 30 g, una porción.', action: 'Vaciar y repetir' },
+  { count: '2 scoops: 30\u00a0g, una porción.', action: 'Vaciar y repetir' },
 ] as const;
 
 export function scoopScene(section: HTMLElement, still: boolean): void {
@@ -69,6 +69,9 @@ export function scoopScene(section: HTMLElement, still: boolean): void {
     });
     return timeline;
   };
+
+  // Tocar el scoop también sirve. El botón sigue siendo el camino con teclado.
+  tool.addEventListener('click', () => button.click());
 
   button.addEventListener('click', () => {
     if (busy) return;

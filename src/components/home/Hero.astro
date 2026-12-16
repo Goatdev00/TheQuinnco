@@ -80,7 +80,7 @@ import { claims } from '@/config/site';
     pointer-events: none;
   }
 
-  /* La primera línea y el remate llenan la misma columna; solo cambia el tamaño. */
+  /* Las cuatro líneas van del mismo tamaño; el remate se distingue en mayúsculas. */
   .linea {
     display: block;
     font-size: calc(var(--col) * 0.126);
@@ -91,8 +91,7 @@ import { claims } from '@/config/site';
   .remate {
     /* Igual con las letras sueltas que con la palabra entera. */
     font-kerning: none;
-    font-size: calc(var(--col) * 0.181);
-    line-height: 1.04;
+    text-transform: uppercase;
   }
 
   .mano {
@@ -145,6 +144,9 @@ import { claims } from '@/config/site';
     font-weight: 500;
     line-height: 1.35;
     text-wrap: balance;
+    /* Frase de la escena, no texto corrido: sigue la alineación de su bloque. */
+    text-align: inherit;
+    hyphens: manual;
   }
 
   /* Pantallas anchas: las manos abrazan una columna central. */

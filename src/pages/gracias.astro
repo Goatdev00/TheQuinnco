@@ -5,7 +5,7 @@ import { url } from '@/lib/url';
 
 <Base
   title="Pedido listo"
-  description="Tu pedido está listo para enviar por WhatsApp."
+  description="Tu pedido está listo. Aquí ves cómo sigue."
   path="gracias"
   noindex
 >
@@ -19,17 +19,37 @@ import { url } from '@/lib/url';
       <a class="boton" data-enviar href={url()} rel="noopener">
         Abrir WhatsApp
       </a>
-      <div class="recibo">
-        <ul data-lineas></ul>
-        <p class="total">
-          <span data-total-nombre>Total</span>
-          <span class="precio" data-total></span>
-        </p>
-      </div>
+      <div class="recibo" data-recibo></div>
       <a class="enlace" href={url()}>
         Volver al inicio
       </a>
     </div>
+
+    <div data-pago hidden>
+      <div class="estado" aria-live="polite">
+        <h1 data-pago-titulo tabindex="-1">
+          Estamos confirmando tu pago.
+        </h1>
+        <p class="lead" data-pago-texto></p>
+      </div>
+      <div class="acciones">
+        <button class="boton" type="button" data-reintentar hidden>
+          Intentar de nuevo
+        </button>
+        <button class="boton" type="button" data-revisar hidden>
+          Revisar de nuevo
+        </button>
+        <a class="boton" data-pago-whatsapp href={url()} rel="noopener" hidden>
+          Enviar pedido por WhatsApp
+        </a>
+      </div>
+      <p class="error" role="alert" data-pago-error></p>
+      <div class="recibo" data-recibo></div>
+      <a class="enlace" href={url()}>
+        Volver al inicio
+      </a>
+    </div>
+
     <div data-no-hay>
       <h1>No hay un pedido abierto.</h1>
       <p class="lead">Si acabas de pedir, búscalo en tu chat de WhatsApp con nosotros.</p>
@@ -41,42 +61,69 @@ import { url } from '@/lib/url';
 </Base>
 
 <script>
+  import { site } from '@/config/site';
   import { track } from '@/lib/analytics';
+  import { paymentStatus, type PaymentStatus } from '@/lib/backend';
   import { clearCart } from '@/lib/cart';
-  import { formatSubtotal, formatTotal } from '@/lib/money';
-  import { loadOrder, orderMessage } from '@/lib/order';
+  import { BoldError, boldProblem, codeOf, payAgain } from '@/lib/checkout/bold';
+  import { settleReference } from '@/lib/checkout/pending';
+  import { formatCOP, formatSubtotal, formatTotal } from '@/lib/money';
+  import { amountDue, loadOrder, orderMessage, type Order } from '@/lib/order';
+  import { url } from '@/lib/url';
   import { whatsappLink } from '@/lib/whatsapp';
 
-  const root = document.querySelector('[data-gracias]');
-  const order = loadOrder();
-  const link = order && whatsappLink(orderMessage(order));
+  const root = document.querySelector<HTMLElement>('[data-gracias]');
+  const find = <T extends HTMLElement = HTMLElement>(name: string) =>
+    root?.querySelector<T>(`[data-${name}]`) ?? null;
 
-  if (root && order && link) {
-    const find = (name: string) => root.querySelector<HTMLElement>(`[data-${name}]`);
-    const here = find('hay');
+  function show(name: 'hay' | 'pago') {
+    const block = find(name);
     const none = find('no-hay');
-    if (here) here.hidden = false;
+    if (block) block.hidden = false;
     if (none) none.hidden = true;
+  }
 
+  /** Fila de dos columnas: nombre y valor. */
+  function row(tag: 'li' | 'p', name: string, value: string, className?: string) {
+    const item = document.createElement(tag);
+    const left = document.createElement('span');
+    const right = document.createElement('span');
+    left.textContent = name;
+    right.textContent = value;
+    right.className = 'precio';
+    if (className) item.className = className;
+    item.append(left, right);
+    return item;
+  }
+
+  function fillReceipt(order: Order) {
+    const list = document.createElement('ul');
+    list.append(
+      ...order.lines.map((line) =>
+        row('li', `${line.quantity} × ${line.name} (${line.size})`, formatSubtotal(line)),
+      ),
+    );
+    const products = formatTotal(order.lines, 'Productos');
+    const due = amountDue(order);
+    const rows = [
+      list,
+      row('p', products.label, products.value),
+      row('p', 'Envío', order.shipping === null ? 'Por cotizar' : formatCOP(order.shipping)),
+      ...(due === null ? [] : [row('p', 'Total', formatCOP(due), 'total')]),
+    ];
+    root?.querySelectorAll('[data-recibo]').forEach((box) => {
+      box.replaceChildren(...rows.map((node) => node.cloneNode(true)));
+    });
+  }
+
+  /** Pedido por WhatsApp: se abre el chat con el mensaje escrito, una sola vez. */
+  function whatsappOrder(order: Order) {
+    const link = whatsappLink(orderMessage(order));
+    if (!link) return;
+    show('hay');
     const code = find('codigo');
     if (code) code.textContent = order.code;
-    const total = find('total');
-    const totalName = find('total-nombre');
-    const { label, value } = formatTotal(order.lines);
-    if (total) total.textContent = value;
-    if (totalName) totalName.textContent = label;
-    find('lineas')?.replaceChildren(
-      ...order.lines.map((line) => {
-        const item = document.createElement('li');
-        const name = document.createElement('span');
-        const price = document.createElement('span');
-        name.textContent = `${line.quantity} × ${line.name} (${line.size})`;
-        price.textContent = formatSubtotal(line);
-        price.className = 'precio';
-        item.append(name, price);
-        return item;
-      }),
-    );
+    fillReceipt(order);
     find('enviar')?.setAttribute('href', link);
 
     // Se abre solo la primera vez. Recargar o volver atrás no lo repite.
@@ -88,6 +135,317 @@ import { url } from '@/lib/url';
       window.location.href = link;
     }
   }
+
+  type View = PaymentStatus | 'sin-confirmar';
+
+  /** Marca de la vuelta de Bold que ya vio el pago pendiente: guarda su referencia. */
+  const SAW_PENDING = 'tqc:vio-pendiente';
+
+  /** Lo que la página guardó en esta entrada del historial. */
+  function entryState(): Record<string, unknown> {
+    const state: unknown = history.state;
+    return typeof state === 'object' && state !== null ? (state as Record<string, unknown>) : {};
+  }
+
+  /** El intento más nuevo que abrió esta pestaña para el pedido de esa referencia, si es otro. */
+  function newerAttempt(reference: string): string | null {
+    const saved = loadOrder();
+    const code = codeOf(reference);
+    const last = saved?.payment === 'bold' ? (saved.reference ?? '') : '';
+    return code && saved?.code === code && codeOf(last) === code && last !== reference
+      ? last
+      : null;
+  }
+
+  /**
+   * Pago en Bold. La base dice si quedó pagado (lo marca el webhook de Bold). Lo que Bold
+   * agrega a la dirección solo sirve para no hacer esperar a quien ya vio el rechazo, y para
+   * no tomar como final el rechazo de otra transacción.
+   */
+  function boldOrder(reference: string, order: Order | null, said: string) {
+    show('pago');
+    if (order) fillReceipt(order);
+    const code = order?.code ?? codeOf(reference) ?? '';
+    const title = find('pago-titulo');
+    const text = find('pago-texto');
+    const retry = find<HTMLButtonElement>('reintentar');
+    const recheck = find<HTMLButtonElement>('revisar');
+    const chat = find<HTMLAnchorElement>('pago-whatsapp');
+    const problem = find('pago-error');
+
+    // Sin el pedido guardado en la pestaña, el mensaje de WhatsApp no lo lleva: solo el código,
+    // para escribirnos. La entrada lo dice con las mismas palabras que el botón (`chatLabel`).
+    const copy: Record<View, [string, string]> = {
+      pendiente: [
+        'Estamos confirmando tu pago.',
+        `Tu pedido ${code} está guardado. Bold nos confirma el pago en unos segundos.`,
+      ],
+      pagado: [
+        'Listo: tu pedido está pagado.',
+        order
+          ? `Recibimos el pago del pedido ${code}. Envíanos el pedido por WhatsApp y coordinamos la entrega.`
+          : `Recibimos el pago del pedido ${code}. Escríbenos por WhatsApp y coordinamos la entrega.`,
+      ],
+      rechazado: [
+        'Tu pago no pasó.',
+        `Bold no aprobó el pago del pedido ${code}. Puedes intentarlo de nuevo, con otro medio si quieres, o pedir por WhatsApp.`,
+      ],
+      anulado: [
+        'Este pago se anuló.',
+        `El pago del pedido ${code} quedó anulado. ${order ? 'Envíanos el pedido' : 'Escríbenos'} por WhatsApp y lo revisamos contigo.`,
+      ],
+      'sin-confirmar': [
+        'Tu pago sigue en revisión.',
+        `Bold aún no nos confirma el pago del pedido ${code}. Puede tardar unos minutos. Si quieres, ${order ? 'envíanos el pedido' : 'escríbenos'} por WhatsApp y lo revisamos contigo.`,
+      ],
+    };
+    /** El rechazo cuando desde aquí ya no se puede reintentar: sin el pedido, o sin pago en línea. */
+    const rejectedNoRetry = order
+      ? `Bold no aprobó el pago del pedido ${code}. Pídelo por WhatsApp y ahí acordamos el pago.`
+      : `Bold no aprobó el pago del pedido ${code}. Escríbenos por WhatsApp y lo revisamos contigo.`;
+
+    /** El botón dice lo que hace el mensaje: con el pedido, lo envía; sin él, solo nos escribe. */
+    function chatLabel(view: View): string {
+      if (!order) return 'Escríbenos por WhatsApp';
+      return view === 'rechazado' ? 'Pedir por WhatsApp' : 'Enviar pedido por WhatsApp';
+    }
+
+    /** El mensaje de WhatsApp según cómo va el pago. Sin el pedido guardado, solo el código. */
+    function message(view: View): string {
+      const paid = view === 'pagado';
+      if (order) {
+        const withReference = { ...order, reference };
+        if (paid) return orderMessage(withReference, 'aprobado');
+        if (view === 'rechazado') return orderMessage({ ...order, payment: 'whatsapp' });
+        if (view === 'anulado') return orderMessage(withReference, 'anulado');
+        return orderMessage(withReference, 'pendiente');
+      }
+      return paid
+        ? `Hola, pagué en línea el pedido ${code}. Referencia: ${reference}. ¿Coordinamos la entrega?`
+        : `Hola, quiero revisar el pago del pedido ${code}. Referencia: ${reference}.`;
+    }
+
+    /** La entrada, con el código del pedido en negrita y sin partirse en dos renglones. */
+    function lead(body: string) {
+      if (!text) return;
+      if (!code || !body.includes(code)) {
+        text.textContent = body;
+        return;
+      }
+      const [before = '', ...after] = body.split(code);
+      const strong = document.createElement('strong');
+      strong.textContent = code;
+      text.replaceChildren(before, strong, after.join(code));
+    }
+
+    let shown: View | null = null;
+    // Con el tope de intentos, o con un pedido que la base ya no deja pagar (venció a las 24
+    // horas), reintentar no sirve: WhatsApp queda como el camino. Se recuerda en la pestaña, así
+    // que recargar no vuelve a ofrecerlo.
+    const CLOSED = `tqc:sin-reintento:${code}`;
+    let exhausted = Boolean(order) && sessionStorage.getItem(CLOSED) === '1';
+
+    /** Titular, entrada y botones de la vista. */
+    function paint(view: View) {
+      const canRetry = view === 'rechazado' && Boolean(order) && !exhausted;
+      const [heading, body] = copy[view];
+      if (title) title.textContent = heading;
+      document.title = `${heading.replace(/\.$/, '')} · ${site.name}`;
+      // Sin botón para reintentar, la entrada no lo ofrece.
+      lead(view === 'rechazado' && !canRetry ? rejectedNoRetry : body);
+      // El aviso de un reintento fallido no sirve en otra vista.
+      if (problem) problem.textContent = '';
+      if (retry) retry.hidden = !canRetry;
+      if (recheck) recheck.hidden = view !== 'sin-confirmar';
+      const link = view === 'pendiente' ? null : whatsappLink(message(view));
+      if (chat) {
+        chat.hidden = !link;
+        if (link) chat.href = link;
+        chat.textContent = chatLabel(view);
+        // Con el botón de reintentar al lado, WhatsApp pasa a segundo plano.
+        chat.classList.toggle('secundario', canRetry);
+      }
+    }
+
+    function render(view: View) {
+      // Cada consulta repite la vista. Si no cambió, la página no se toca: el lector de
+      // pantalla no vuelve a leer el aviso.
+      if (view === shown) return;
+      shown = view;
+      paint(view);
+      if (view === 'pagado') {
+        // Una sola vez por pedido: si la pestaña se recarga días después, no toca otro
+        // carrito. Y del carrito sale solo lo que se pagó.
+        const key = `tqc:pagado:${code}`;
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, '1');
+          settleReference(reference, order?.lines);
+          track('purchase', { code, total: order ? (amountDue(order) ?? order.total) : 0 });
+        }
+      }
+    }
+
+    // Unos segundos de espera bastan casi siempre. Pasado un minuto se ofrece revisar a mano.
+    const WAIT = 60_000;
+    const EVERY = 3000;
+    // En Bold se puede cambiar de medio sin salir del pago, con la misma referencia: una
+    // tarjeta rechazada y luego un PSE en curso. Si Bold mostró el pago aprobado o en curso,
+    // un rechazo que ya estaba en la base puede ser de la transacción anterior: se sigue
+    // esperando. Uno que llega después de ver el pago pendiente es de la transacción en
+    // curso, salvo que Bold la haya mostrado aprobada.
+    const hopeful = ['approved', 'pending', 'processing'].includes(said);
+    // Si esta vuelta de Bold, la del pago aprobado o en curso, ya vio el pago pendiente. Otra
+    // visita (el rechazo antes del aviso, o Atrás) lo puede ver antes del rechazo de otra
+    // transacción: no anota. La marca va en la entrada del historial: recargar no la borra, y
+    // la vuelta de Bold con otro medio empieza sin ella.
+    let sawPending = entryState()[SAW_PENDING] === reference;
+    let since = Date.now();
+    let timer = 0;
+    let round = 0;
+    /** Lo último que respondió la base; `null` si no respondió. */
+    let answered: PaymentStatus | null = null;
+
+    /** Deja la marca en la entrada actual del historial, si no la tiene. */
+    function markEntry() {
+      if (entryState()[SAW_PENDING] === reference) return;
+      try {
+        history.replaceState({ ...entryState(), [SAW_PENDING]: reference }, '');
+      } catch {
+        // Sin historial, vale lo que vea esta carga.
+      }
+    }
+
+    function notePending() {
+      if (sawPending) return;
+      sawPending = true;
+      markEntry();
+    }
+
+    // «Ir al contenido» (#contenido) crea otra entrada del historial sin salir de la página, y
+    // esa entrada empieza sin la marca. Es la misma vuelta de Bold: la marca pasa a la entrada
+    // a la que se llega, también al volver con Atrás. Tocar otra vez el mismo enlace no salta
+    // hashchange, solo popstate.
+    const carryMark = () => {
+      if (sawPending) markEntry();
+    };
+    window.addEventListener('popstate', carryMark);
+    window.addEventListener('hashchange', carryMark);
+
+    async function check() {
+      window.clearTimeout(timer);
+      round += 1;
+      const mine = round;
+      const status = await paymentStatus(reference);
+      // Mientras tanto empezó otra consulta: manda la más nueva.
+      if (mine !== round) return;
+      answered = status;
+      if (status === 'pendiente' && hopeful) notePending();
+      const final =
+        status === 'rechazado'
+          ? said !== 'approved' && (!hopeful || sawPending)
+          : status !== 'pendiente';
+      if (status && final) return render(status);
+      if (said === 'rejected' || said === 'failed') return render('rechazado');
+      if (Date.now() - since >= WAIT) return render('sin-confirmar');
+      render('pendiente');
+      timer = window.setTimeout(check, EVERY);
+    }
+
+    recheck?.addEventListener('click', () => {
+      // El botón se esconde: el foco pasa al titular para no perderse.
+      title?.focus();
+      since = Date.now();
+      render('pendiente');
+      void check();
+    });
+
+    retry?.addEventListener('click', async () => {
+      if (!order || !retry) return;
+      retry.disabled = true;
+      retry.textContent = 'Abriendo el pago…';
+      if (problem) problem.textContent = '';
+      try {
+        await payAgain(order);
+      } catch (error) {
+        const kind = error instanceof BoldError ? error.problem : '';
+        // «No se puede pagar» puede ser un pago que pasó por otro camino: Atrás a Bold y otro
+        // medio, u otra pestaña. Antes de dar el aviso se pregunta otra vez cómo va.
+        if (kind === 'no_pagable') {
+          since = Date.now();
+          await check();
+        }
+        retry.disabled = false;
+        retry.textContent = 'Intentar de nuevo';
+        // Si la base respondió y no está pagado, «no se puede pagar» es para siempre: venció o
+        // no tiene valor. Con el tope de intentos, o sin el pedido en la base, pasa lo mismo:
+        // el botón se va y WhatsApp queda como el camino. La entrada ya dice qué hacer.
+        const closed =
+          shown !== 'rechazado'
+            ? ''
+            : kind === 'intentos'
+              ? 'Este pedido ya tuvo muchos intentos de pago.'
+              : kind === 'pedido' || (kind === 'no_pagable' && answered !== null)
+                ? 'Este pedido ya no se puede pagar en línea.'
+                : '';
+        if (closed) {
+          exhausted = true;
+          sessionStorage.setItem(CLOSED, '1');
+          paint('rechazado');
+        }
+        // Mientras se abría el pago el botón estuvo apagado y el foco se perdió.
+        const current = document.activeElement;
+        const lost = !current || current === document.body || current === retry;
+        if (!retry.hidden || closed) {
+          if (problem) problem.textContent = closed || boldProblem(error);
+          const next = !retry.hidden ? retry : chat && !chat.hidden ? chat : title;
+          if (lost) next?.focus();
+        } else if (lost) {
+          // La página pasó a otra vista y el botón se escondió: el foco va al titular.
+          title?.focus();
+        }
+      }
+    });
+
+    // Volver atrás desde Bold puede traer la página congelada, con un estado viejo. Antes de
+    // ofrecer otra vez el pago, se pregunta de nuevo cómo va.
+    window.addEventListener('pageshow', (event) => {
+      if (!event.persisted) return;
+      if (retry) {
+        retry.disabled = true;
+        retry.textContent = 'Intentar de nuevo';
+      }
+      // Desde aquí se abrió otro intento del pedido: la página pasa a ese.
+      const newer = newerAttempt(reference);
+      if (newer) {
+        window.location.replace(url(`gracias?bold-order-id=${newer}`));
+        return;
+      }
+      since = Date.now();
+      void check().then(() => {
+        if (retry) retry.disabled = false;
+      });
+    });
+
+    render('pendiente');
+    void check();
+  }
+
+  const params = new URLSearchParams(window.location.search);
+  const back = params.get('bold-order-id') ?? '';
+  const saved = loadOrder();
+  // Con Atrás se puede volver a la página de un intento viejo del pedido. Manda el más nuevo
+  // que abrió esta pestaña, y lo que Bold dijo del viejo ya no cuenta.
+  const newer = newerAttempt(back);
+  // Si no, la referencia que trae Bold manda; si no vino, la del último intento de esta pestaña.
+  const reference =
+    newer ?? (codeOf(back) ? back : saved?.payment === 'bold' ? (saved.reference ?? '') : '');
+  const said = newer ? '' : (params.get('bold-tx-status') ?? '').toLowerCase();
+
+  if (root && reference && codeOf(reference)) {
+    boldOrder(reference, saved?.code === codeOf(reference) ? saved : null, said);
+  } else if (root && saved && saved.payment !== 'bold') {
+    whatsappOrder(saved);
+  }
 </script>
 
 <style>
@@ -98,7 +456,8 @@ import { url } from '@/lib/url';
     padding-block: 7rem 5rem;
   }
 
-  .pagina > div:not([hidden]) {
+  .pagina > div:not([hidden]),
+  .estado {
     display: grid;
     gap: 1.5rem;
     justify-items: start;
@@ -109,23 +468,66 @@ import { url } from '@/lib/url';
     font-size: clamp(2.75rem, 1.4rem + 5.5vw, 5.5rem);
   }
 
+  .acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+  }
+
+  /* Sobre mostaza, el botón secundario va en vainilla: el claro de siempre no se vería. */
+  .acciones .secundario {
+    --b-fondo: var(--vainilla);
+    --b-tinta: var(--cacao);
+  }
+
+  .lead :global(strong) {
+    white-space: nowrap;
+  }
+
+  .acciones:not(:has(:not([hidden]))) {
+    display: none;
+  }
+
+  /* Rojo oscuro: sobre la mostaza de la página da 4,95:1. Alineado a la izquierda, sin
+     guiones, como toda alerta corta. */
+  .error {
+    color: #7a1f0c;
+    font-weight: 600;
+    text-align: start;
+    hyphens: manual;
+  }
+
+  /* El titular recibe el foco solo desde el código: no es un control. */
+  [data-pago-titulo]:focus {
+    outline: none;
+  }
+
+  .error:empty {
+    display: none;
+  }
+
   .recibo {
     width: 100%;
     margin-top: 1rem;
     border-top: 3px solid var(--cacao);
   }
 
+  .recibo:empty {
+    display: none;
+  }
+
   .recibo :global(li),
-  .total {
+  .recibo :global(p) {
     display: flex;
     justify-content: space-between;
     gap: 1rem;
     max-width: none;
     padding-block: 0.75rem;
     border-bottom: 2px solid var(--cacao);
+    text-align: start;
   }
 
-  .total {
+  .recibo :global(.total) {
     font-weight: 700;
     font-size: 1.25rem;
   }

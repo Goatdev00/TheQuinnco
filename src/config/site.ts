@@ -13,7 +13,6 @@ interface SiteConfig {
   checkout: CheckoutMode;
   /** Solo se usa con `checkout: 'externo'`. */
   externalStore: string;
-  shipping: string;
   /**
    * `completo` dice sin azúcar añadido, sin conservantes, con proteína y fibra.
    * `neutro` describe el producto sin declaraciones nutricionales.
@@ -34,7 +33,6 @@ export const site: SiteConfig = {
   tiktok: null,
   checkout: 'whatsapp',
   externalStore: 'https://thequinn.co',
-  shipping: 'El envío se confirma por WhatsApp.',
   claims: 'completo',
   legal: { razonSocial: null, nit: null, correo: null, actualizado: null },
 };

@@ -80,3 +80,14 @@ export function orderNow(sku: Sku): void {
 }
 
 export const clearCart = (): void => $cart.set({});
+
+/** Quita esas cantidades del carrito, sin bajar de cero. Lo que queda en cero sale. */
+export function subtractFromCart(items: readonly { sku: string; quantity: number }[]): void {
+  const next: CartState = { ...$cart.get() };
+  for (const { sku, quantity } of items) {
+    if (isSku(sku) && quantity > 0) next[sku] = (next[sku] ?? 0) - quantity;
+  }
+  $cart.set(
+    Object.fromEntries(Object.entries(next).filter(([, left]) => (left ?? 0) > 0)) as CartState,
+  );
+}

@@ -2,6 +2,7 @@ import { useStore } from '@nanostores/preact';
 import { useEffect, useRef, useState } from 'preact/hooks';
 import { getProduct, MAX_QUANTITY, type Sku } from '@/data/products';
 import { $cart, $cartOpen, $count, $lines, addToCart, setQuantity } from '@/lib/cart';
+import { settlePayment } from '@/lib/checkout/pending';
 import { formatCOP, formatSubtotal, formatTotal } from '@/lib/money';
 import { url } from '@/lib/url';
 import PendingPrice from './PendingPrice';
@@ -20,7 +21,11 @@ export default function Cart({ thumbs, shipping }: Props) {
   const count = useStore($count);
 
   // El servidor no conoce el carrito: el primer render va vacío y luego se llena.
-  useEffect(() => setReady(true), []);
+  useEffect(() => {
+    setReady(true);
+    // Si un pago en línea quedó aprobado sin volver a la página de gracias, el carrito se vacía.
+    void settlePayment();
+  }, []);
 
   useEffect(() => {
     const el = dialog.current;

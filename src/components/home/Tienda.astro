@@ -165,6 +165,12 @@ const items = products.map((product: Product & { sku: Sku }) => ({
     text-underline-offset: 0.15em;
   }
 
+  /* Etiquetas cortas de la tarjeta: sin justificar. */
+  .ficha p {
+    text-align: start;
+    hyphens: manual;
+  }
+
   .size {
     margin-top: 0.2rem;
     font-weight: 600;

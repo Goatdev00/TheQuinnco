@@ -1,4 +1,9 @@
 @layer components {
+  :is(.pedido, .pedido-vacio) p {
+    text-align: start;
+    hyphens: manual;
+  }
+
   .pedido-vacio {
     display: grid;
     gap: 1.5rem;
@@ -30,7 +35,8 @@
   }
 
   .campo input:not([type='checkbox']),
-  .campo textarea {
+  .campo textarea,
+  .campo select {
     width: 100%;
     min-height: 3.5rem;
     padding: 0.85rem 1.1rem;
@@ -42,6 +48,106 @@
 
   .campo textarea {
     resize: vertical;
+  }
+
+  /* Flecha propia: la del sistema cambia de tamaño y color en cada teléfono. */
+  .campo select {
+    padding-right: 3rem;
+    background: #fff
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3 6 5 5 5-5' fill='none' stroke='%233d251c' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E")
+      no-repeat right 1.1rem center / 1rem;
+    appearance: none;
+    cursor: pointer;
+  }
+
+  /* Medio de pago: una lista de opciones, como en la app del banco. */
+  .pago {
+    min-width: 0;
+    padding: 0;
+    border: 0;
+  }
+
+  .pago legend {
+    float: left;
+    width: 100%;
+    margin-bottom: 0.6rem;
+    padding: 0;
+    font-weight: 700;
+  }
+
+  .pago legend + * {
+    clear: both;
+  }
+
+  .pago .ayuda {
+    margin-top: 0.6rem;
+  }
+
+  .medios {
+    display: grid;
+    border: 2px solid var(--cacao);
+    border-radius: 1rem;
+    background: #fff;
+    overflow: hidden;
+  }
+
+  .medio {
+    display: grid;
+    grid-template-columns: auto auto 1fr;
+    gap: 0.85rem;
+    align-items: center;
+    min-height: 4rem;
+    padding: 0.8rem 1.1rem;
+    line-height: 1.3;
+    cursor: pointer;
+  }
+
+  .medio + .medio {
+    border-top: 2px solid color-mix(in srgb, var(--cacao) 18%, #fff);
+  }
+
+  .medio input {
+    width: 1.375rem;
+    height: 1.375rem;
+    accent-color: var(--cacao);
+    cursor: inherit;
+  }
+
+  .medio-icono {
+    width: 2rem;
+    height: 2rem;
+  }
+
+  .medio-texto {
+    display: grid;
+    gap: 0.1rem;
+  }
+
+  .medio-texto span {
+    font-size: var(--t-small);
+  }
+
+  .medio:has(:checked) {
+    background: color-mix(in srgb, var(--mostaza) 22%, #fff);
+  }
+
+  .medio:has(:focus-visible) {
+    outline: 3px solid var(--cacao);
+    outline-offset: -5px;
+  }
+
+  .medio[data-apagado] {
+    color: color-mix(in srgb, var(--cacao) 70%, #fff);
+    cursor: not-allowed;
+  }
+
+  .cambiar {
+    justify-self: start;
+    min-height: 2.75rem;
+    font-weight: 700;
+    text-decoration: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.3em;
   }
 
   .campo [aria-invalid] {
@@ -117,6 +223,25 @@
 
   .resumen .cantidad {
     grid-column: 2 / -1;
+  }
+
+  .resumen .cuentas {
+    display: grid;
+    gap: 0.35rem;
+    padding-block: 1rem;
+    border-top: 2px solid var(--cacao);
+  }
+
+  .resumen .cuentas div {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  .resumen .cuentas dd {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
   }
 
   .resumen .total {

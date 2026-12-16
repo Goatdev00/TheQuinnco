@@ -55,6 +55,11 @@
     }
   }
 
+  .carrito p {
+    text-align: start;
+    hyphens: manual;
+  }
+
   .carrito {
     position: fixed;
     inset: 0 0 0 auto;

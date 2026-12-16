@@ -1,5 +1,20 @@
 ---
 import Legal from '@/layouts/Legal.astro';
+import { boldEnabled } from '@/lib/checkout/methods';
+import { hasBackend } from '@/lib/supabase';
+
+/**
+ * Hechos cortos según lo que está encendido en esta construcción. Con Supabase, los pedidos y
+ * los correos quedan en la base; con Bold, el pago en línea pasa por un tercero. Lo que falta
+ * dice «Pendiente»: el texto definitivo lo da la marca.
+ */
+const sentences = (...parts: (string | false)[]) => parts.filter(Boolean).join(' ');
+
+const chat = boldEnabled
+  ? 'Si pides por WhatsApp, también viaja en el mensaje que tú envías.'
+  : hasBackend
+    ? 'También viaja en el mensaje de WhatsApp que tú envías.'
+    : 'El pedido viaja en el mensaje de WhatsApp que tú envías.';
 ---
 
 <Legal
@@ -13,16 +28,31 @@ import Legal from '@/layouts/Legal.astro';
     },
     {
       title: 'Qué datos pedimos',
-      covers: 'Nombre, celular, ciudad, dirección y las notas que escribas al hacer un pedido.',
+      covers: sentences(
+        'Nombre, celular, ciudad, dirección y las notas que escribas al hacer un pedido.',
+        hasBackend && 'Si te suscribes, también tu correo.',
+      ),
     },
     {
       title: 'Para qué los usamos',
-      covers: 'Para preparar, confirmar y enviar tu pedido. Pendiente: otros usos, si los hay.',
+      covers: sentences(
+        'Para preparar, confirmar y enviar tu pedido.',
+        boldEnabled && 'Si pagas en línea, también para procesar el pago.',
+        hasBackend && 'Tu correo, para avisarte cuando haya algo nuevo.',
+        'Pendiente: otros usos, si los hay.',
+      ),
     },
     {
       title: 'Dónde quedan',
-      covers:
-        'El pedido viaja en el mensaje de WhatsApp que tú envías. Este sitio no guarda tus datos personales en tu navegador después de cerrar la pestaña. Pendiente: tiempo de conservación.',
+      covers: sentences(
+        hasBackend &&
+          'Tu pedido queda en la base de datos de la tienda, igual que tu correo si te suscribes.',
+        chat,
+        boldEnabled &&
+          'Si pagas en línea, Bold, que procesa el pago, recibe tu nombre, celular, dirección y ciudad. Los datos de tu tarjeta o de tu cuenta no pasan por este sitio.',
+        'Este sitio no guarda tus datos personales en tu navegador después de cerrar la pestaña.',
+        'Pendiente: tiempo de conservación.',
+      ),
     },
     {
       title: 'Tus derechos',

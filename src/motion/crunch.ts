@@ -4,13 +4,17 @@
  * cada mitad sigue a la suya, y si devuelves el scroll, vuelve a su sitio.
  */
 import Matter from 'matter-js';
-import { cluster, seeded, SPRITE_HALF } from './pieces';
+import { cluster, grain, seeded, SPRITE_HALF } from './pieces';
 
 const { Engine, Bodies, Body, Composite, Constraint, Sleeping } = Matter;
 
 const STEP = 1000 / 60;
 const FALL_GRAVITY = 2.3;
 const REST_GRAVITY = 1.2;
+/** Velocidad máxima por paso. Más rápido, un grano atravesaría el borde de una bolsa. */
+const TOP_SPEED = 15;
+/** Grosor de los bordes de las bolsas; crece hacia adentro, la cara de arriba no se mueve. */
+const LEDGE = 16;
 
 interface Piece {
   body: Matter.Body;
@@ -112,41 +116,66 @@ export class Crunch {
       Bodies.rectangle(w / 2, h + 30, w * 2, 60, wall),
       Bodies.rectangle(-30, h / 2 - h, 60, h * 4, wall),
       Bodies.rectangle(w + 30, h / 2 - h, 60, h * 4, wall),
-      ...ledges.map((l) =>
-        Bodies.rectangle(
-          (l.x1 + l.x2) / 2,
-          (l.y1 + l.y2) / 2,
+      ...ledges.map((l) => {
+        const angle = Math.atan2(l.y2 - l.y1, l.x2 - l.x1);
+        // Lo que crece va hacia abajo, dentro de la bolsa, en cualquier sentido del borde.
+        const inward = ((LEDGE - 8) / 2) * Math.sign(Math.cos(angle) || 1);
+        return Bodies.rectangle(
+          (l.x1 + l.x2) / 2 - Math.sin(angle) * inward,
+          (l.y1 + l.y2) / 2 + Math.cos(angle) * inward,
           Math.hypot(l.x2 - l.x1, l.y2 - l.y1),
-          8,
-          { ...wall, angle: Math.atan2(l.y2 - l.y1, l.x2 - l.x1) },
-        ),
-      ),
+          LEDGE,
+          { ...wall, angle },
+        );
+      }),
     ]);
 
-    // Tanto cereal como quepa debajo del botón, sin tapar la frase. Cada pieza, ya
-    // apilada, ocupa en promedio ese tanto de área. En el teléfono, máximo 40 piezas.
-    const area = small ? 800 : 2250;
-    const most = small ? (w < 600 ? 40 : 92) : 120;
-    const count = Math.round(Math.max(12, Math.min(most, (w * room) / area)));
+    // Mitad racimos y mitad granos sueltos. Tanto cereal como quepa debajo del botón,
+    // sin tapar la frase: cada pareja, ya apilada, ocupa en promedio `area`. El tope
+    // cuida la fluidez: con la CPU cuatro veces más lenta, un paso de física con 400
+    // piezas toma unos 6 ms.
+    const phone = w < 600;
+    const area = phone ? 260 : small ? 300 : 800;
+    const most = phone ? 120 : small ? 160 : 200;
+    const pairs = Math.round(Math.max(10, Math.min(most, (w * room) / area)));
+    // Los racimos miden la mitad que antes; los granos, lo que un grano inflado.
+    const chunk: readonly [number, number] = small ? [5.5, 10.5] : [7.5, 16];
+    const loose: readonly [number, number] = small ? [2.4, 3.4] : [3, 4.4];
     // Pocas piezas dibujadas, del tamaño mayor, que se reparten giradas y a escala:
     // dibujar una por pieza congelaba el arranque en equipos lentos.
     const look = seeded(11);
-    const pool = Array.from({ length: 16 }, () => cluster(small ? 21 : 32, look, this.density));
-    for (let i = 0; i < count; i++) {
-      const r = (small ? 11 : 15) + random() * (small ? 10 : 17);
+    const clusters = Array.from({ length: 16 }, () => cluster(chunk[1], look, this.density));
+    const grains = Array.from({ length: 12 }, () => grain(loose[1], look, this.density));
+    for (let i = 0; i < pairs * 2; i++) {
+      const single = i % 2 === 1;
+      const [min, max] = single ? loose : chunk;
+      const r = min + random() * (max - min);
       let lane = 0.06 + random() * 0.88;
       // En pantallas anchas cae a los lados del titular.
       if (!small) lane = random() < 0.5 ? 0.08 + random() * 0.28 : 0.6 + random() * 0.3;
-      const body = Bodies.circle(w * lane, -40 - random() * h * 0.62, r * 0.92, {
-        restitution: 0.28,
-        friction: 0.55,
-        density: 0.002,
-        angle: random() * 6,
-        sleepThreshold: 45,
-      });
+      // Para chocar bastan un hexágono y un octágono: un círculo de Matter tiene al menos
+      // diez lados, y cada lado de más encarece cada choque.
+      const body = Bodies.polygon(
+        w * lane,
+        -40 - random() * h * 0.62,
+        single ? 6 : 8,
+        r * (single ? 1 : 0.92),
+        {
+          restitution: single ? 0.2 : 0.28,
+          friction: single ? 0.7 : 0.55,
+          density: 0.002,
+          angle: random() * 6,
+          // Dormir pronto lo que ya está quieto ahorra la mitad del cálculo.
+          sleepThreshold: 20,
+          // Los granos sueltos no chocan entre sí: se acomodan entre los racimos y cuestan
+          // mucho menos de calcular.
+          ...(single && { collisionFilter: { group: -1 } }),
+        },
+      );
+      const pool = single ? grains : clusters;
       this.pieces.push({
         body,
-        sprite: pool[i % pool.length] as HTMLCanvasElement,
+        sprite: pool[Math.floor(i / 2) % pool.length] as HTMLCanvasElement,
         half: r * SPRITE_HALF,
         radius: r,
         lift: random(),
@@ -160,11 +189,25 @@ export class Crunch {
     );
   }
 
-  /** Apila sin mostrar la caída, en tandas para no bloquear la página. */
+  /** Un paso de física, sin dejar que nada vaya más rápido que `TOP_SPEED`. */
+  private step(): void {
+    Engine.update(this.engine, STEP);
+    for (const { body } of this.pieces) {
+      if (body.isSleeping || body.speed <= TOP_SPEED) continue;
+      const k = TOP_SPEED / body.speed;
+      Body.setVelocity(body, { x: body.velocity.x * k, y: body.velocity.y * k });
+    }
+  }
+
+  /** Apila sin mostrar la caída, en tandas cortas para no bloquear la página. */
   private settle(steps = 480): void {
-    for (let i = 0; i < 40; i++) Engine.update(this.engine, STEP);
-    if (steps > 40) this.frame = requestAnimationFrame(() => this.settle(steps - 40));
-    else this.draw();
+    const batch = Math.max(4, Math.round(3200 / this.pieces.length));
+    for (let i = 0; i < batch; i++) this.step();
+    if (steps > batch) this.frame = requestAnimationFrame(() => this.settle(steps - batch));
+    else {
+      this.draw();
+      this.options.stage.dataset.apilado = '';
+    }
   }
 
   private wake(): void {
@@ -185,7 +228,7 @@ export class Crunch {
     if (physics) {
       this.carry = Math.min(this.carry + Math.max(0, now - this.last), STEP * 3);
       while (this.carry >= STEP) {
-        Engine.update(this.engine, STEP);
+        this.step();
         this.carry -= STEP;
       }
       if (now - this.born > 2500) this.engine.gravity.y = REST_GRAVITY;
@@ -243,7 +286,8 @@ export class Crunch {
         this.pointer = at(event);
         const { x, y } = this.pointer;
         const hit = this.pieces.find(
-          (p) => Math.hypot(p.body.position.x - x, p.body.position.y - y) < p.radius * 1.5,
+          (p) =>
+            Math.hypot(p.body.position.x - x, p.body.position.y - y) < Math.max(p.radius * 1.5, 14),
         );
         if (!hit) return;
         // Un toque hace saltar lo que está alrededor.

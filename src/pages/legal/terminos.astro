@@ -1,5 +1,14 @@
 ---
 import Legal from '@/layouts/Legal.astro';
+import { boldEnabled, METHODS } from '@/lib/checkout/methods';
+
+// Los medios del pago en línea, de la misma lista del pedido. Dentro de la frase, los de varias
+// palabras («Tarjeta débito») van en minúscula; PSE y Nequi son nombres y quedan igual.
+const online = new Intl.ListFormat('es-CO', { type: 'conjunction' }).format(
+  METHODS.filter((method) => method.payment === 'bold').map(({ label }) =>
+    label.includes(' ') ? label.charAt(0).toLowerCase() + label.slice(1) : label,
+  ),
+);
 ---
 
 <Legal
@@ -15,10 +24,16 @@ import Legal from '@/layouts/Legal.astro';
     },
     {
       title: 'Cómo se cierra un pedido',
-      covers:
-        'El pedido se envía por WhatsApp y queda en firme cuando la marca lo confirma por ese medio.',
+      covers: boldEnabled
+        ? 'Si pides por WhatsApp, el pedido queda en firme cuando la marca lo confirma por ese medio. Si pagas en línea, queda en firme cuando Bold confirma el pago.'
+        : 'El pedido se envía por WhatsApp y queda en firme cuando la marca lo confirma por ese medio.',
     },
-    { title: 'Pagos', covers: 'Pendiente: medios de pago aceptados.' },
+    {
+      title: 'Pagos',
+      covers: boldEnabled
+        ? `En línea, con Bold: ${online}. Si pides por WhatsApp, el pago se acuerda por ese medio. Pendiente: medios de pago por WhatsApp.`
+        : 'El pago se acuerda por WhatsApp. Pendiente: medios de pago aceptados.',
+    },
     {
       title: 'Derecho de retracto y garantía',
       covers: 'Pendiente: condiciones según la Ley 1480 de 2011 y cómo aplican a alimentos.',

@@ -1,5 +1,5 @@
 ---
-import { site } from '@/config/site';
+import { shippingSummary } from '@/lib/shipping';
 import { getThumbs } from '@/lib/thumbs';
 import { url } from '@/lib/url';
 import CartIsland from './cart/Cart';
@@ -8,6 +8,7 @@ import Wordmark from './Wordmark.astro';
 const links = [
   { href: url('#tienda'), label: 'Tienda' },
   { href: url('#historia'), label: 'Historia' },
+  { href: url('#eventos'), label: 'Eventos' },
   { href: url('#preguntas'), label: 'Preguntas' },
 ];
 ---
@@ -26,7 +27,7 @@ const links = [
       ))}
     </ul>
   </nav>
-  <CartIsland client:load thumbs={await getThumbs()} shipping={site.shipping} />
+  <CartIsland client:load thumbs={await getThumbs()} shipping={shippingSummary} />
 </header>
 
 <style>

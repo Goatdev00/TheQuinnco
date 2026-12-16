@@ -7,7 +7,7 @@ import Foto from '@/components/Foto.astro';
 import LoopVideo from '@/components/LoopVideo.astro';
 import Sello from '@/components/Sello.astro';
 import VozVideo from '@/components/VozVideo.astro';
-import { claims, site } from '@/config/site';
+import { claims } from '@/config/site';
 import { gallery } from '@/data/gallery';
 import {
   getProduct,
@@ -16,12 +16,14 @@ import {
   portions,
   products,
   savings,
+  type Product,
   type Sku,
 } from '@/data/products';
 import { scoopTranscript } from '@/data/transcripts';
 import Base from '@/layouts/Base.astro';
 import { formatCOP } from '@/lib/money';
 import { productSchema } from '@/lib/schema';
+import { shippingSummary } from '@/lib/shipping';
 import { url } from '@/lib/url';
 import { cutouts } from '@/lib/thumbs';
 
@@ -41,7 +43,10 @@ const saved = savings(product);
 const count = portions(product);
 const isFood = product.grams !== null;
 const scoop = getProduct('scoop');
-const others = products.filter((p) => p.sku !== sku).slice(0, 3);
+// Con el tipo general: un producto puede volver a quedar sin precio.
+const others: readonly (Product & { sku: Sku })[] = products
+  .filter((p) => p.sku !== sku)
+  .slice(0, 3);
 const path = `producto/${sku}`;
 ---
 
@@ -101,7 +106,7 @@ const path = `producto/${sku}`;
         </div>
         <AddToCart {sku} quantityFrom="cantidad" />
       </div>
-      <p class="envio">{site.shipping}</p>
+      <p class="envio">{shippingSummary}</p>
 
       {isFood && (
         <>
@@ -241,6 +246,13 @@ const path = `producto/${sku}`;
     margin-top: 0.75rem;
     font-weight: 600;
     font-size: 1.25rem;
+  }
+
+  /* Etiquetas cortas, notas de pocas líneas y columnas angostas, como el aviso junto al sello:
+     a la izquierda y sin guiones. La entrada (.lead) ya va así desde global.css. */
+  :is(.volver, .size, .valor, .envio, .nota, .aviso p, .extra p, .barra p) {
+    text-align: start;
+    hyphens: manual;
   }
 
   .valor {

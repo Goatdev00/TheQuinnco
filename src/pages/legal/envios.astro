@@ -1,6 +1,6 @@
 ---
-import { site } from '@/config/site';
 import Legal from '@/layouts/Legal.astro';
+import { shippingRates } from '@/lib/shipping';
 ---
 
 <Legal
@@ -8,10 +8,10 @@ import Legal from '@/layouts/Legal.astro';
   description="Cómo se envían los pedidos de The Quinn Co y qué pasa si algo llega mal."
   path="legal/envios"
   sections={[
-    { title: 'Cobertura', covers: 'Pendiente: ciudades y municipios.' },
+    { title: 'Cobertura', covers: 'Enviamos a todo Colombia.' },
     {
       title: 'Costo y tiempo',
-      covers: `${site.shipping} Pendiente: tarifas y tiempos de entrega.`,
+      covers: `El envío se paga aparte, con el pedido. ${shippingRates}`,
     },
     { title: 'Si algo llega mal', covers: 'Pendiente: plazo y forma de reportarlo.' },
     { title: 'Cambios y devoluciones', covers: 'Pendiente: condiciones.' },

@@ -35,7 +35,7 @@ const capa = { sizes: '(width >= 56rem) 38vw, 82vw', widths: [480, 824] };
 
     <div class="control">
       <p class="cuenta titular" role="status" data-cuenta>
-        2 scoops: 30 g, una porción
+        2 scoops: 30&nbsp;g, una porción
       </p>
       <button type="button" class="boton" data-servir-boton>
         Servir un scoop
@@ -125,6 +125,12 @@ const capa = { sizes: '(width >= 56rem) 38vw, 82vw', widths: [480, 824] };
     display: none;
   }
 
+  /* Con script, tocar el scoop sirve igual que el botón. */
+  :global(.js) .servir {
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   :global(.js) .medida:not(:global([data-listo])) :is(.cereal, .cuenta) {
     visibility: hidden;
   }
@@ -145,6 +151,11 @@ const capa = { sizes: '(width >= 56rem) 38vw, 82vw', widths: [480, 824] };
     border-top: 3px solid var(--cacao);
     width: 100%;
     font-weight: 700;
+  }
+
+  .compra p {
+    text-align: start;
+    hyphens: manual;
   }
 
   .compra :global(.boton) {

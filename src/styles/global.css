@@ -63,6 +63,11 @@
     margin: 0;
   }
 
+  /* `hidden` gana siempre, también sobre `.boton` y otras piezas con su propio `display`. */
+  [hidden]:not([hidden='until-found']) {
+    display: none !important;
+  }
+
   html {
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
@@ -156,6 +161,16 @@
   p {
     max-width: 62ch;
     text-wrap: pretty;
+  }
+
+  /* La marca prefiere el texto justificado: los párrafos de texto corrido van así, con
+     palabras partidas en sílabas para no abrir huecos. No se justifican los titulares, las
+     entradas (.lead) ni las etiquetas cortas, que cada componente deja en `start`: en una o
+     dos líneas, justificar estira la primera y deja huecos grandes entre palabras. */
+  p:not(.titular, .lead) {
+    text-align: justify;
+    -webkit-hyphens: auto;
+    hyphens: auto;
   }
 
   ::selection {

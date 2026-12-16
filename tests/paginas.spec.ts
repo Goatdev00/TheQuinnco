@@ -153,9 +153,27 @@ test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser,
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.getByText('Las etiquetas no las entendía nadie.')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Pedir el combo' })).toHaveCount(0);
+  // El portafolio de eventos también se lee sin JavaScript.
+  await expect(page.getByRole('heading', { name: 'Encuentro Besties' })).toBeAttached();
   await page.locator('[data-hero]').getByRole('link', { name: 'Pedir por WhatsApp' }).click();
-  await expect(page.locator('main a[href^="https://wa.me/"]')).toBeVisible();
+  await expect(page.locator('main a[href^="https://wa.me/"]:not([data-contacto])')).toBeVisible();
   await context.close();
+});
+
+test('la sección de eventos muestra el portafolio y cómo llevarnos a un evento', async ({
+  page,
+}) => {
+  await page.goto('./#eventos');
+  const section = page.locator('[data-eventos]');
+  await expect(section.getByRole('heading', { name: 'También vamos a eventos.' })).toBeVisible();
+  await expect(section).toContainText('eventos fitness');
+  await expect(section.getByRole('heading', { name: 'Encuentro Besties' })).toBeVisible();
+  const contact = section.getByRole('link', { name: 'Llévanos a tu evento' });
+  const link = new URL((await contact.getAttribute('href')) ?? '');
+  expect(link.hostname).toBe('wa.me');
+  expect(link.searchParams.get('text')).toBe('Hola, quiero llevar The Quinn Co a mi evento.');
+  // Sin Supabase no hay molde ni llamadas: queda el portafolio fijo.
+  await expect(section.locator('[data-evento-molde]')).toHaveCount(0);
 });
 
 test('en el teléfono, la página no salta cuando la barra del navegador aparece o se va', async ({
@@ -278,7 +296,7 @@ test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ p
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    await page.waitForTimeout(1500);
+    await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached' });
     const { text, below } = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
       const words = document.querySelector('[data-compra] p')?.getBoundingClientRect();
@@ -301,7 +319,8 @@ test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ p
       };
     });
     expect(text, `${width}×${height}: cereal debajo de la frase`).toBe(0);
-    expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.3);
+    // Con racimos chicos y granos sueltos, el montón cubre entre 0,24 (1440) y 0,5 (celular).
+    expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.2);
   }
 });
 
@@ -322,7 +341,13 @@ test('la mano izquierda del inicio se ve entera y, en horizontal, su bolsa no pi
     await page.goto('./');
     const img = page.locator('[data-mano="familiar"] img');
     await img.evaluate((el: HTMLImageElement) => el.decode());
-    await page.waitForTimeout(800);
+    // Se mide cuando la mano terminó de entrar (0,6 s de animación), no a un tiempo fijo: con
+    // la máquina cargada, la entrada empieza tarde.
+    await page.locator('[data-mano="familiar"]').evaluate(async (hand) => {
+      await Promise.all(
+        hand.getAnimations({ subtree: true }).map((animation) => animation.finished),
+      );
+    });
     const { hidden, under } = await img.evaluate(async (el: HTMLImageElement) => {
       const box = el.getBoundingClientRect();
       const canvas = new OffscreenCanvas(Math.round(box.width), Math.round(box.height));
@@ -351,5 +376,39 @@ test('la mano izquierda del inicio se ve entera y, en horizontal, su bolsa no pi
     expect(hidden, `${width}×${height}: mano escondida`).toBeLessThan(0.05);
     // En pantallas horizontales la bolsa va al lado del titular, nunca debajo.
     if (width > height) expect(under, `${width}×${height}: bolsa debajo del titular`).toBe(0);
+  }
+});
+
+test('las columnas angostas, las notas y las entradas van a la izquierda y sin guiones', async ({
+  page,
+}) => {
+  const align = (selector: string) =>
+    page
+      .locator(selector)
+      .first()
+      .evaluate((element) => {
+        element.closest('details')?.setAttribute('open', '');
+        const { textAlign, hyphens } = getComputedStyle(element);
+        return `${textAlign} ${hyphens}`;
+      });
+  await page.goto('./');
+  expect(await align('.cereal .aviso p')).toBe('start manual');
+  expect(await align('.combo .voz figcaption p')).toBe('start manual');
+  await page.goto('producto/familiar-300/');
+  expect(await align('.info .aviso p')).toBe('start manual');
+  expect(await align('.info .lead')).toBe('start manual');
+  await page.goto('producto/combo/');
+  expect(await align('.info .nota')).toBe('start manual');
+  await page.goto('producto/scoop/');
+  expect(await align('.mas .video figcaption p')).toBe('start manual');
+});
+
+test('sin la base ni el pago en línea, los textos legales no nombran a Bold ni la base', async ({
+  page,
+}) => {
+  for (const path of ['legal/privacidad/', 'legal/terminos/']) {
+    await page.goto(path);
+    await expect(page.locator('article.pagina')).not.toContainText('Bold');
+    await expect(page.locator('article.pagina')).not.toContainText('base de datos');
   }
 });

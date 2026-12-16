@@ -74,4 +74,10 @@ const contact = whatsappLink(`Hola, tengo una pregunta sobre: ${title}.`);
   .pie {
     font-size: var(--t-small);
   }
+
+  :is(.pendiente, .pie) p,
+  .pie {
+    text-align: start;
+    hyphens: manual;
+  }
 </style>

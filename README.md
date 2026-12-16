@@ -22,19 +22,21 @@ npm test           # compra completa y accesibilidad, en teléfono y escritorio
 
 Abre `src/data/products.ts`. Los precios van en pesos, sin puntos: `price: 38_000`.
 
-- **Darle precio al combo:** cambia `price: null` por el número. Con eso el carrito lo suma, aparece el ahorro y deja de decir "Por confirmar".
+- **Un producto sin precio:** con `price: null` entra al carrito como "Por confirmar". Al ponerle el número, el carrito lo suma y, en un combo, aparece el ahorro.
 - El ahorro y las porciones se calculan solos.
-- Si usas Supabase, corre también `npm run sync:products` y sube la migración que crea.
+- Las tarifas y los tiempos de envío van aparte, en `src/data/shipping.ts`.
+- Después de cambiar cualquiera de los dos archivos, corre `npm run sync:products` y sube a `main` la migración que crea: sin ella, la publicación se detiene. Con Supabase, córrela además en la base, como las demás (paso 3 de [la guía](docs/04-supabase-y-bold.md)): la base cobra con esos precios y esas tarifas, no con los del navegador.
 
 ## Cambiar textos y datos
 
-| Qué                                  | Dónde                                                  |
-| ------------------------------------ | ------------------------------------------------------ |
-| WhatsApp, Instagram, envío, promesas | `src/config/site.ts`                                   |
-| Preguntas frecuentes                 | `src/data/faq.ts`                                      |
-| Textos de la portada                 | `src/components/home/`, un archivo por sección         |
-| Textos legales                       | `src/pages/legal/`                                     |
-| Logo                                 | `src/components/Wordmark.astro` y `public/favicon.svg` |
+| Qué                           | Dónde                                                   |
+| ----------------------------- | ------------------------------------------------------- |
+| WhatsApp, Instagram, promesas | `src/config/site.ts`                                    |
+| Tarifas y tiempos de envío    | `src/data/shipping.ts`, y luego `npm run sync:products` |
+| Preguntas frecuentes          | `src/data/faq.ts`                                       |
+| Textos de la portada          | `src/components/home/`, un archivo por sección          |
+| Textos legales                | `src/pages/legal/`                                      |
+| Logo                          | `src/components/Wordmark.astro` y `public/favicon.svg`  |
 
 ## Cambiar fotos y videos
 
@@ -71,26 +73,17 @@ Para usar otro dominio, crea la variable `SITE_URL` en **Settings → Secrets an
 
 Para publicarlo en otro servicio, construye con `SITE_URL=https://tu-dominio npm run build` y sube `dist/`.
 
-## Guardar los pedidos en Supabase (opcional)
+## Base de datos, pago en línea y eventos (opcional)
 
-Sin esto el sitio funciona igual. Con esto, cada pedido queda además en una base y aparece el formulario de suscripción.
+Sin esto el sitio vende igual por WhatsApp. Con Supabase, cada pedido queda además en una base, aparece el formulario de suscripción y los eventos se suben en `/admin/`. Con Bold, el pedido ofrece pagar en línea con tarjeta, PSE o Nequi.
 
-1. Crea un proyecto en Supabase y aplica los archivos de `supabase/migrations/`, en orden, en el editor SQL.
-2. En las variables de Actions crea `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
-3. Publica de nuevo.
+La puesta en marcha, paso a paso, está en [docs/04-supabase-y-bold.md](docs/04-supabase-y-bold.md). En las variables de Actions van `PUBLIC_SUPABASE_URL`, `PUBLIC_SUPABASE_PUBLISHABLE_KEY` y, cuando Bold ya esté probado, `PUBLIC_PAGOS_BOLD` = `1`. Sin esta última, el pago en línea no aparece.
 
 Usa solo la clave **publishable**. La secreta nunca va en el repositorio, en las variables `PUBLIC_` ni en el sitio. Los pedidos se leen desde el panel de Supabase.
-
-## Cobrar en línea más adelante
-
-`checkout` en `src/config/site.ts` acepta tres modos:
-
-- `whatsapp`: el actual.
-- `externo`: lleva a otra tienda.
-- `pasarela`: el espacio para Wompi u otro proveedor. Falta construirlo, y la firma del pago debe vivir en una función del servidor.
 
 ## Más información
 
 - [Pendientes de la marca](docs/PENDIENTES.md)
+- [Supabase, Bold y eventos: puesta en marcha](docs/04-supabase-y-bold.md)
 - [Auditoría del material](docs/00-auditoria.md), [dirección de diseño](docs/01-diseno.md) y [plan técnico](docs/02-tecnico.md)
 - [Informe de construcción](docs/03-informe.md)

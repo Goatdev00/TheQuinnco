@@ -1,0 +1,48 @@
+---
+/**
+ * Panel para subir el portafolio de eventos. No se enlaza desde el sitio ni entra al sitemap.
+ * Página propia y sobria: sin cabecera de tienda, carrito ni animaciones.
+ */
+import '@/styles/global.css';
+import { Font } from 'astro:assets';
+import Admin from '@/components/admin/Admin';
+import Wordmark from '@/components/Wordmark.astro';
+import { url } from '@/lib/url';
+---
+
+<!doctype html>
+<html lang="es-CO">
+  <head>
+    <meta charset="utf-8" />
+    <script is:inline>
+      // Aquí se escribe la contraseña: por http, quien controle la red podría leerla o cambiar
+      // la página. Antes de pintar nada, se pasa a la misma dirección con https.
+      if (!window.isSecureContext && location.protocol === 'http:')
+        location.replace('https:' + location.href.slice('http:'.length));
+    </script>
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>Panel de eventos · The Quinn Co</title>
+    <meta name="robots" content="noindex, nofollow" />
+    <meta name="theme-color" content="#ececd4" />
+    <link rel="icon" href={url('favicon-32.png')} sizes="32x32" type="image/png" />
+    <link rel="icon" href={url('favicon.svg')} type="image/svg+xml" />
+    <style is:inline>
+      @layer reset, base, layout, components, utilities;
+    </style>
+    <Font cssVariable="--fuente-titular" preload />
+    <Font cssVariable="--fuente-texto" preload />
+  </head>
+  <body class="vainilla">
+    <main class="ancho">
+      <Admin client:load>
+        <a class="admin-marca" href={url()}>
+          <Wordmark width="4.75rem" />
+          <span class="oculto">Ir a la web de The Quinn Co</span>
+        </a>
+      </Admin>
+      <noscript>
+        <p class="lead">El panel necesita JavaScript.</p>
+      </noscript>
+    </main>
+  </body>
+</html>

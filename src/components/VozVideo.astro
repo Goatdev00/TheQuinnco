@@ -33,6 +33,10 @@ const { name, poster, action, alt, transcript } = Astro.props;
 </figure>
 
 <style>
+  .voz {
+    container: voz / inline-size;
+  }
+
   .marco {
     position: relative;
     aspect-ratio: 9 / 16;
@@ -66,5 +70,15 @@ const { name, poster, action, alt, transcript } = Astro.props;
     text-decoration: underline;
     text-underline-offset: 0.3em;
     cursor: pointer;
+  }
+
+  /* La transcripción va al ancho del video. Hasta 25rem (en el teléfono, en la ficha del scoop
+     y junto al combo en computador) la columna es angosta y justificar abre huecos grandes: va
+     a la izquierda y sin guiones. Más ancha, como el combo en una tableta, sigue justificada. */
+  @container voz (width <= 25rem) {
+    figcaption p {
+      text-align: start;
+      hyphens: manual;
+    }
   }
 </style>

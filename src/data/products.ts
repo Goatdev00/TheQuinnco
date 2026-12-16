@@ -28,8 +28,8 @@ export const products = [
   {
     sku: 'combo',
     name: 'Combo casa + contigo',
-    size: '300 g + 50 g',
-    price: null,
+    size: '300\u00a0g + 50\u00a0g',
+    price: 46_000,
     grams: 350,
     line: 'La grande se queda. La pequeña sale.',
     description:
@@ -42,7 +42,7 @@ export const products = [
   {
     sku: 'familiar-300',
     name: 'Pack familiar',
-    size: '300 g',
+    size: '300\u00a0g',
     price: 38_000,
     grams: 300,
     line: 'El que vive en la cocina.',
@@ -52,17 +52,17 @@ export const products = [
   {
     sku: 'mini-50',
     name: 'Baby pack',
-    size: '50 g',
+    size: '50\u00a0g',
     price: 9_500,
     grams: 50,
-    line: 'Cabe en cualquier bolso.',
+    line: 'Ideal para llevar a todas partes.',
     description:
       'La bolsa pequeña, para llevar. Tiene cierre, así que la abres, comes lo que quieras y la guardas.',
   },
   {
     sku: 'pack-7',
     name: 'Pack 7 días',
-    size: '7 × 50 g',
+    size: '7 × 50\u00a0g',
     price: 59_800,
     grams: 350,
     line: 'Uno para cada día de la semana.',
@@ -73,11 +73,12 @@ export const products = [
   {
     sku: 'scoop',
     name: 'Scoop medidor',
-    size: '2 scoops = 30 g',
+    size: '2 scoops = 30\u00a0g',
     price: 4_000,
     grams: null,
     line: 'Sin báscula, sin adivinar.',
-    description: 'Dos scoops rasos son 30 g, una porción. Lo dejas dentro de la bolsa y listo.',
+    description:
+      'Dos scoops rasos son 30\u00a0g, una porción. Lo dejas dentro de la bolsa y listo.',
     addOn: true,
   },
 ] as const satisfies readonly Product[];

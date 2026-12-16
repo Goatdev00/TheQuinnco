@@ -13,9 +13,8 @@ export interface CheckoutProvider {
 }
 
 /**
- * La pasarela se construye cuando la marca elija proveedor. La firma de
- * integridad, los webhooks y el recálculo del valor van en el servidor
- * (Supabase Edge Functions), nunca en el navegador.
+ * Modo reservado para una pasarela que reemplace a WhatsApp. Hoy el pago en línea
+ * (Bold) es un medio más del pedido por WhatsApp: ver `methods.ts` y `bold.ts`.
  */
 const gateway: CheckoutProvider = {
   mode: 'pasarela',

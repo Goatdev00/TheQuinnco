@@ -7,6 +7,8 @@ export interface AnalyticsEvents {
   add_to_cart: { sku: string; quantity: number };
   begin_checkout: { items: number; total: number };
   order_sent: { code: string; total: number };
+  add_payment_info: { method: string };
+  purchase: { code: string; total: number };
 }
 
 export function track<E extends keyof AnalyticsEvents>(name: E, data: AnalyticsEvents[E]): void {
