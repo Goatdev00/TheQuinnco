@@ -12,7 +12,13 @@ import { hasBackend } from '@/lib/supabase';
 import { whatsappLink } from '@/lib/whatsapp';
 import TarjetaEvento from './TarjetaEvento.astro';
 
-const SIZES = '(width >= 56rem) 22rem, 72vw';
+// Con qué ancho se ve la foto de cada tarjeta. La tarjeta mide `--ancho` (clamp(15rem, 72vw,
+// 22rem)) y su foto es más alta que ancha: hasta 8,75 rem más, con el texto más corto. Una foto
+// vertical, como la de Besties, la llena por el ancho. Las que sube el admin pueden ser
+// horizontales y la llenan por el alto; se marcan con su lado corto (ver `eventPhoto`), así que
+// para ellas cuenta ese alto. Con menos, el navegador elegiría una versión chica y la estiraría.
+const SIZES = '(width >= 30.6rem) 22rem, 72vw';
+const SIZES_BASE = '(width >= 30.6rem) 30.75rem, calc(72vw + 8.75rem)';
 
 // Si la base no responde al construir, quedan los eventos fijos y el navegador vuelve a intentar.
 const remote = (hasBackend ? await fetchEvents(8000) : null) ?? [];
@@ -37,78 +43,82 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
   aria-labelledby="eventos-titulo"
   data-eventos
 >
-  <div class="ancho cabeza">
-    <h2 id="eventos-titulo" data-titular>
-      También vamos a eventos.
-    </h2>
-    <p class="lead">
-      Participamos en eventos fitness y en eventos que van con la marca: llevamos el cereal y lo
-      servimos.
-    </p>
-    {contact && (
-      <a class="boton claro" href={contact} rel="noopener" data-contacto>
-        Llévanos a tu evento
-      </a>
-    )}
-  </div>
-
-  <p class="ancho etiqueta" id="eventos-lista">
-    Donde ya estuvimos
-  </p>
-  <div class="carril" data-carril tabindex="0" role="group" aria-labelledby="eventos-lista">
-    <ul data-carril-lista data-eventos-lista data-tamanos={SIZES}>
-      {items.map((item) =>
-        item.kind === 'base' ? (
-          <TarjetaEvento
-            id={item.event.id}
-            date={item.date}
-            name={item.event.name}
-            meta={eventMeta(item.event.place, item.event.city, item.event.event_date)}
-            summary={item.event.summary}
-            signature={eventSignature(item.event)}
-          >
-            <img
-              {...eventPhoto(item.event)}
-              sizes={SIZES}
-              width={item.event.photo_width}
-              height={item.event.photo_height}
-              alt={item.event.photo_alt}
-              loading="lazy"
-              decoding="async"
-            />
-          </TarjetaEvento>
-        ) : (
-          <TarjetaEvento
-            id={item.event.id}
-            date={item.date}
-            name={item.event.name}
-            meta={eventMeta(item.event.place, item.event.city, item.event.date)}
-            summary={item.event.summary}
-            fixed
-          >
-            <Foto
-              src={item.event.photo}
-              alt={item.event.alt}
-              sizes={SIZES}
-              widths={[320, 480, 768, 1080]}
-            />
-          </TarjetaEvento>
-        ),
+  <div class="ancho rejilla">
+    <div class="cabeza">
+      <h2 id="eventos-titulo" data-titular>
+        También vamos a eventos.
+      </h2>
+      <p class="lead">
+        Participamos en eventos fitness y en eventos que van con la marca: llevamos el cereal y lo
+        servimos.
+      </p>
+      {contact && (
+        <a class="boton claro" href={contact} rel="noopener" data-contacto>
+          Llévanos a tu evento
+        </a>
       )}
-    </ul>
+    </div>
+
+    <div class="portafolio">
+      <p class="etiqueta" id="eventos-lista">
+        Donde ya estuvimos
+      </p>
+      <div class="carril" data-carril tabindex="0" role="group" aria-labelledby="eventos-lista">
+        <ul data-carril-lista data-eventos-lista data-tamanos={SIZES_BASE}>
+          {items.map((item) =>
+            item.kind === 'base' ? (
+              <TarjetaEvento
+                id={item.event.id}
+                date={item.date}
+                name={item.event.name}
+                meta={eventMeta(item.event.place, item.event.city, item.event.event_date)}
+                summary={item.event.summary}
+                signature={eventSignature(item.event)}
+              >
+                <img
+                  {...eventPhoto(item.event)}
+                  sizes={SIZES_BASE}
+                  width={item.event.photo_width}
+                  height={item.event.photo_height}
+                  alt={item.event.photo_alt}
+                  loading="lazy"
+                  decoding="async"
+                />
+              </TarjetaEvento>
+            ) : (
+              <TarjetaEvento
+                id={item.event.id}
+                date={item.date}
+                name={item.event.name}
+                meta={eventMeta(item.event.place, item.event.city, item.event.date)}
+                summary={item.event.summary}
+                fixed
+              >
+                <Foto
+                  src={item.event.photo}
+                  alt={item.event.alt}
+                  sizes={SIZES}
+                  widths={[320, 480, 768, 1080]}
+                />
+              </TarjetaEvento>
+            ),
+          )}
+        </ul>
+      </div>
+
+      {site.instagram && (
+        <p class="red">
+          <a class="enlace" href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">
+            Síguenos en Instagram: @{site.instagram}
+          </a>
+        </p>
+      )}
+    </div>
   </div>
   {hasBackend && (
     <template data-evento-molde>
       <TarjetaEvento id="" date={null} name="" meta="" summary={null} />
     </template>
-  )}
-
-  {site.instagram && (
-    <p class="ancho red">
-      <a class="enlace" href={`https://www.instagram.com/${site.instagram}/`} rel="noopener">
-        Síguenos en Instagram: @{site.instagram}
-      </a>
-    </p>
   )}
 </section>
 
@@ -199,8 +209,16 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
 
 <style>
   .eventos {
+    container-type: inline-size;
     padding-block: var(--aire);
     overflow: hidden;
+  }
+
+  /* Del borde del contenido al de la pantalla, también en pantallas más anchas que el
+     contenido: el carril llega hasta allá. En una columna, su primera tarjeta queda alineada con
+     el titular; en dos, con «Donde ya estuvimos». */
+  .rejilla {
+    --fuera: calc(var(--borde) + max(0px, (100cqw - 90rem) / 2));
   }
 
   .cabeza {
@@ -217,19 +235,6 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
     max-width: 34rem;
   }
 
-  /* En pantalla ancha, el titular a un lado y la invitación al otro: sin un vacío a la derecha. */
-  @media (width >= 56rem) {
-    .cabeza {
-      grid-template-columns: 1fr minmax(0, 34rem);
-      column-gap: 6vw;
-      align-items: end;
-    }
-
-    h2 {
-      grid-row: span 2;
-    }
-  }
-
   .etiqueta {
     margin-top: clamp(2.5rem, 6vw, 4.5rem);
     font-weight: 700;
@@ -238,26 +243,61 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
 
   .carril {
     margin-top: 1rem;
+    margin-inline: calc(-1 * var(--fuera));
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: var(--borde);
+    scroll-padding-inline: var(--fuera);
   }
 
   .carril::-webkit-scrollbar {
     display: none;
   }
 
+  /* Todas las tarjetas miden lo mismo, y el alto es fijo: un evento nuevo, o con más texto, no
+     mueve la página. Foto y texto van en dos filas compartidas; con el texto más largo que
+     cabe (12,3 rem), la foto queda cuadrada, y con menos, más alta. Si llega del navegador un
+     evento con más texto que los demás, todas las fotos se acortan a la vez, sin mover la
+     sección. */
   ul {
-    display: flex;
-    gap: clamp(0.75rem, 1.6vw, 1.5rem);
+    --ancho: clamp(15rem, 72vw, 22rem);
+    display: grid;
+    grid-auto-columns: var(--ancho);
+    grid-auto-flow: column;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: 0 clamp(0.75rem, 1.6vw, 1.5rem);
     width: max-content;
-    padding-inline: var(--borde);
+    height: calc(var(--ancho) + 12.5rem);
+    padding-inline: var(--fuera);
   }
 
   .red {
     margin-top: 2rem;
     text-align: start;
+  }
+
+  /* En pantalla ancha, la invitación a un lado y los eventos al otro: con pocas tarjetas no
+     queda un vacío debajo del titular. El carril sale por la derecha hasta el borde. */
+  @media (width >= 56rem) {
+    .rejilla {
+      display: grid;
+      grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+      column-gap: 6vw;
+      align-items: start;
+    }
+
+    .etiqueta {
+      margin-top: 0;
+    }
+
+    .carril {
+      margin-inline-start: 0;
+      scroll-padding-inline-start: 0;
+    }
+
+    ul {
+      padding-inline-start: 0;
+    }
   }
 </style>

@@ -1,5 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
+import { cerealBuilds, countBuilds, resizeWithCartOpen } from './ayudas';
 
 const pages = [
   './',
@@ -46,14 +47,25 @@ test('al bajar, las manos y el cereal salen de la portada', async ({ page }) => 
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
     page.viewportSize()?.width,
   );
+  await expect
+    .poll(() => page.evaluate(cerealShare, 0.5), { timeout: 15000 })
+    .toBeGreaterThan(0.05);
   await page.evaluate(() => window.scrollTo({ top: innerHeight * 0.72, behavior: 'instant' }));
   await expect
     .poll(async () => ((await hand.boundingBox())?.x ?? 0) + (start?.width ?? 0))
     .toBeLessThan(20);
+  // Al final de la portada, el cereal ya se fue con las manos.
+  await page.evaluate(() => {
+    const hero = document.querySelector<HTMLElement>('[data-hero]');
+    const end = hero ? hero.offsetTop + hero.offsetHeight - innerHeight : 0;
+    window.scrollTo({ top: end, behavior: 'instant' });
+  });
+  await expect.poll(() => page.evaluate(cerealShare, 0)).toBe(0);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
   await expect
     .poll(async () => Math.abs(((await hand.boundingBox())?.x ?? 999) - (start?.x ?? 0)))
     .toBeLessThan(30);
+  await expect.poll(() => page.evaluate(cerealShare, 0.5)).toBeGreaterThan(0.05);
 });
 
 test('«En casa» y «Contigo» no se montan sobre la foto', async ({ page, isMobile }) => {
@@ -283,7 +295,7 @@ test('en computador, al subir vuelve la cabecera con el color de la sección', a
   expect(ribbon.trim()).not.toBe('');
 });
 
-test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ page, isMobile }) => {
+test('bajo el botón hay bastante cereal, sin tapar la frase', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Los tamaños se ponen a mano');
   // Con movimiento reducido el cereal aparece ya apilado, siempre igual.
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -319,9 +331,169 @@ test('el montón de cereal llega hasta el botón sin tapar la frase', async ({ p
       };
     });
     expect(text, `${width}×${height}: cereal debajo de la frase`).toBe(0);
-    // Con racimos chicos y granos sueltos, el montón cubre entre 0,24 (1440) y 0,5 (celular).
-    expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.2);
+    // Con el doble de quinoa, el montón cubre entre 0,41 (1440) y 0,81 (celular). Con la
+    // mitad, que era lo de antes, cubría entre 0,24 y 0,51: este mínimo no lo deja volver.
+    expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.35);
   }
+});
+
+/** Píxeles con cereal en el cuadrado de lado 2·half alrededor de (x, y), en px de CSS. */
+const cerealAt = ([x, y, half]: readonly [number, number, number]) => {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return -1;
+  const scale = canvas.width / canvas.getBoundingClientRect().width;
+  const side = Math.round(2 * half * scale);
+  const { data } = ctx.getImageData(
+    Math.round((x - half) * scale),
+    Math.round((y - half) * scale),
+    side,
+    side,
+  );
+  let solid = 0;
+  for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 128) solid++;
+  return solid;
+};
+
+/** Qué parte del canvas del cereal tiene cereal, desde la fracción `from` de su alto hacia abajo. */
+const cerealShare = (from: number) => {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return -1;
+  const top = Math.round(canvas.height * from);
+  const { data } = ctx.getImageData(0, top, canvas.width, canvas.height - top);
+  let solid = 0;
+  for (let i = 3; i < data.length; i += 4) if ((data[i] ?? 0) > 128) solid++;
+  return solid / (data.length / 4);
+};
+
+/** Lo más alto del cereal en la columna x, en px de CSS desde arriba del canvas. */
+const cerealTop = (x: number) => {
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
+  const ctx = canvas?.getContext('2d');
+  if (!canvas || !ctx) return 0;
+  const scale = canvas.width / canvas.getBoundingClientRect().width;
+  const { data } = ctx.getImageData(Math.round(x * scale), 0, 1, canvas.height);
+  for (let y = 0; y < canvas.height; y++) if ((data[y * 4 + 3] ?? 0) > 200) return y / scale;
+  return canvas.height / scale;
+};
+
+test('con movimiento reducido, el cereal se apila aunque la página abra más abajo', async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./#eventos');
+  await page.waitForTimeout(2500);
+  // La portada quedó fuera de la pantalla mientras el cereal se apilaba.
+  const { scroll, screen } = await page.evaluate(() => ({ scroll: scrollY, screen: innerHeight }));
+  expect(scroll).toBeGreaterThan(screen);
+  await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
+  await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached' });
+  // El montón queda abajo: en la mitad de abajo de la portada tiene que haber cereal.
+  expect(await page.evaluate(cerealShare, 0.5)).toBeGreaterThan(0.05);
+});
+
+test('si la ventana cambia con el carrito abierto, el cereal se rehace al cerrarlo', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'El carrito detiene el scroll solo con mouse');
+  // Aquí la barra de scroll no ocupa espacio, como en un Mac con trackpad: cerrar el carrito no
+  // cambia el escenario. Con la barra a la vista, la prueba está en barra-de-scroll.spec.ts.
+  await page.addInitScript(countBuilds);
+  await page.goto('./');
+  await page.locator('html.lenis').waitFor({ state: 'attached' });
+  await expect.poll(() => cerealBuilds(page), { timeout: 15000 }).toBe(1);
+  await resizeWithCartOpen(page);
+});
+
+test('arrastrar el cereal no selecciona texto y, al soltarlo, la animación se detiene', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Con el mouse');
+  await page.addInitScript(() => {
+    // Cada cuadro del cereal empieza limpiando su canvas: aquí se anota cuándo.
+    const clear = CanvasRenderingContext2D.prototype.clearRect;
+    const frames: number[] = [];
+    Object.assign(window, { cerealFrames: frames });
+    CanvasRenderingContext2D.prototype.clearRect = function (...args) {
+      if (this.canvas.closest('[data-hero]')) frames.push(performance.now());
+      return clear.apply(this, args);
+    };
+  });
+  await page.goto('./');
+  await page.waitForTimeout(6500);
+  const { width } = page.viewportSize() ?? { width: 0 };
+  const x = Math.round(width * 0.2);
+  const y = (await page.evaluate(cerealTop, x)) + 8;
+  await page.mouse.move(x, y);
+  await page.mouse.down();
+  for (let i = 1; i <= 20; i++) {
+    await page.mouse.move(x + i * 10, y - i * 4);
+    await page.waitForTimeout(20);
+  }
+  await page.mouse.up();
+  expect(await page.evaluate(() => String(getSelection()))).toBe('');
+  // Al soltar, todo vuelve a dormirse en unos segundos y el canvas deja de dibujarse.
+  await expect
+    .poll(
+      () =>
+        page.evaluate(() => {
+          const { cerealFrames } = window as unknown as { cerealFrames: number[] };
+          return cerealFrames.filter((t) => t > performance.now() - 500).length;
+        }),
+      { timeout: 6000, intervals: [500] },
+    )
+    .toBe(0);
+});
+
+test('con dos dedos, la pieza del primero no se queda colgada en el aire', async ({
+  page,
+  isMobile,
+}) => {
+  test.skip(isMobile, 'Basta con una vez');
+  await page.goto('./');
+  await page.waitForTimeout(6500);
+  const { width } = page.viewportSize() ?? { width: 0 };
+  const [xa, xb] = [Math.round(width * 0.3), Math.round(width * 0.75)];
+  const ya = (await page.evaluate(cerealTop, xa)) + 6;
+  const yb = (await page.evaluate(cerealTop, xb)) + 6;
+  const finger = (type: string, id: number, x: number, y: number) =>
+    page.evaluate(
+      ([type, id, x, y]) => {
+        const canvas = document.querySelector('[data-hero] canvas');
+        const box = canvas?.getBoundingClientRect();
+        if (!canvas || !box) return;
+        canvas.dispatchEvent(
+          new PointerEvent(type, {
+            pointerId: id,
+            pointerType: 'touch',
+            isPrimary: id === 1,
+            button: 0,
+            buttons: type === 'pointerup' ? 0 : 1,
+            clientX: box.left + x,
+            clientY: box.top + y,
+            bubbles: true,
+          }),
+        );
+      },
+      [type, id, x, y] as const,
+    );
+  // El primer dedo sube una pieza; el segundo agarra otra y los dos se levantan.
+  await finger('pointerdown', 1, xa, ya);
+  for (let i = 1; i <= 30; i++) {
+    await finger('pointermove', 1, xa, ya - (160 * i) / 30);
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(600);
+  expect(await page.evaluate(cerealAt, [xa, ya - 160, 22] as const)).toBeGreaterThan(0);
+  await finger('pointerdown', 2, xb, yb);
+  await page.waitForTimeout(100);
+  await finger('pointerup', 2, xb, yb);
+  await finger('pointerup', 1, xa, ya - 160);
+  await page.waitForTimeout(3000);
+  expect(await page.evaluate(cerealAt, [xa, ya - 160, 22] as const)).toBe(0);
 });
 
 test('la mano izquierda del inicio se ve entera y, en horizontal, su bolsa no pisa el titular', async ({

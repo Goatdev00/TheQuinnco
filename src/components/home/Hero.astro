@@ -67,7 +67,12 @@ import { claims } from '@/config/site';
     height: var(--alto);
     min-height: 34rem;
     overflow: hidden;
-    touch-action: pan-y;
+  }
+
+  /* Con movimiento, el cereal se arrastra de lado y el gesto vertical hace scroll. Con dos
+     dedos, zoom. Sin movimiento no hay arrastre: todo queda como en el resto de la página. */
+  :global(.mueve) .escena {
+    touch-action: pan-y pinch-zoom;
   }
 
   h1 {
@@ -118,6 +123,8 @@ import { claims } from '@/config/site';
     width: 100%;
     user-select: none;
     -webkit-user-drag: none;
+    /* En iPhone, dejar el dedo quieto sobre el cereal no abre el menú de la foto de debajo. */
+    -webkit-touch-callout: none;
   }
 
   canvas {

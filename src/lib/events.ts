@@ -76,9 +76,12 @@ export async function fetchEvents(timeout = 6000): Promise<PublicEvent[] | null>
 }
 
 /**
- * La foto en dos tamaños: la chica (800 px de lado mayor) y la grande (1600). La tarjeta es
- * cuadrada y recorta la foto (`object-fit: cover`): la llena el lado corto, y con él se marca
- * cada versión. Así el navegador no estira la chica en una pantalla densa.
+ * La foto en dos tamaños: la chica (800 px de lado mayor) y la grande (1600). La tarjeta la
+ * recorta (`object-fit: cover`) en un espacio más alto que ancho, que una foto horizontal o
+ * cuadrada llena por el alto: con su lado corto se marca cada versión, y el `sizes` de la
+ * tarjeta da el alto mayor que puede tener ese espacio. Así el navegador no estira la chica en
+ * una pantalla densa. Una vertical lo llena por el ancho, que es menor: a lo sumo baja la
+ * grande sin necesidad.
  */
 export function eventPhoto(event: PublicEvent) {
   const short = Math.min(event.photo_width, event.photo_height);

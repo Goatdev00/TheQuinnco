@@ -47,7 +47,8 @@ test('un evento que sube el admin aparece en el portafolio sin volver a publicar
     'src',
     `${BASE}/storage/v1/object/public/eventos/${feria.photo_small}`,
   );
-  // La tarjeta es cuadrada y recorta la foto: cada versión se marca con su lado corto.
+  // La tarjeta recorta la foto en un espacio más alto que ancho, que una foto horizontal llena
+  // por el alto: cada versión se marca con su lado corto, y `sizes` da el alto mayor.
   // 1600 × 1200 da 1200 en la grande y 600 en la pequeña (800 × 600).
   await expect(card.locator('img')).toHaveAttribute(
     'srcset',
@@ -60,12 +61,31 @@ test('un evento que sube el admin aparece en el portafolio sin volver a publicar
   await expect(list.locator(':scope > li').last()).toHaveAttribute('data-evento', 'besties');
   expect(asked).toBe(1);
 
-  // Todas las tarjetas miden lo mismo: la nueva no cambia el alto de la sección.
-  const heights = await list
-    .locator('article')
-    .evaluateAll((cards) => cards.map((card) => Math.round(card.getBoundingClientRect().height)));
-  expect(heights).toHaveLength(2);
-  expect(new Set(heights).size).toBe(1);
+  // El alto del carril es fijo, el ancho de una tarjeta más 12,5 rem: la nueva, con más texto,
+  // no cambia el alto de la sección. Las fotos terminan a la misma altura y ninguna queda más
+  // ancha que alta.
+  const rail = await list.evaluate((ul) => {
+    const rem = parseFloat(getComputedStyle(document.documentElement).fontSize);
+    const width = ul.querySelector('li')?.getBoundingClientRect().width ?? 0;
+    const photos = Array.from(ul.querySelectorAll('[data-foto]'), (photo) =>
+      photo.getBoundingClientRect(),
+    );
+    return {
+      height: Math.round(ul.getBoundingClientRect().height),
+      expected: Math.round(width + 12.5 * rem),
+      bottoms: new Set(photos.map((photo) => Math.round(photo.bottom))).size,
+      tall: photos.every((photo) => photo.height >= photo.width - 1),
+      count: photos.length,
+    };
+  });
+  expect(rail.count).toBe(2);
+  expect(rail.height).toBe(rail.expected);
+  expect(rail.bottoms).toBe(1);
+  expect(rail.tall).toBe(true);
+  await expect(card.locator('img')).toHaveAttribute(
+    'sizes',
+    '(width >= 30.6rem) 30.75rem, calc(72vw + 8.75rem)',
+  );
 });
 
 test('un evento que la tabla acepta no desaparece de la web', async ({ page }) => {

@@ -43,9 +43,20 @@ const { id, date, name, meta, summary, signature, fixed = false } = Astro.props;
 </li>
 
 <style>
+  /* Cada tarjeta ocupa las dos filas del carril, foto y texto, y las comparte con las demás:
+     el texto más largo fija dónde terminan todas las fotos, que quedan parejas. Sin subgrid,
+     cada tarjeta reparte su propio alto. La columna no pasa del ancho de la tarjeta: una
+     palabra larga se corta adentro y no ensancha la tarjeta. */
+  .evento,
+  article {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    grid-row: span 2;
+    grid-template-rows: minmax(0, 1fr) auto;
+    grid-template-rows: subgrid;
+  }
+
   .evento {
-    flex: none;
-    width: clamp(15rem, 72vw, 22rem);
     scroll-snap-align: start;
   }
 
@@ -57,7 +68,6 @@ const { id, date, name, meta, summary, signature, fixed = false } = Astro.props;
   }
 
   .foto {
-    aspect-ratio: 1;
     overflow: hidden;
     background: color-mix(in srgb, var(--cacao) 12%, var(--vainilla));
   }
@@ -70,14 +80,11 @@ const { id, date, name, meta, summary, signature, fixed = false } = Astro.props;
     object-fit: cover;
   }
 
-  /* Todas las tarjetas miden lo mismo: un evento nuevo, o con más texto, no mueve la página. */
   .texto {
     display: grid;
     align-content: start;
     gap: 0.35rem;
-    height: 12.5rem;
     padding: 1rem 1.25rem 1.25rem;
-    overflow: hidden;
   }
 
   h3 {

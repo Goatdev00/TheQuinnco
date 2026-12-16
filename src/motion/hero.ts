@@ -21,7 +21,10 @@ function findLedges(stage: HTMLElement): Ledge[] {
   });
 }
 
-/** Carga la física cuando la portada ya se pintó, y la rehace si cambia el ancho. */
+/**
+ * Carga la física cuando la portada ya se pintó, y la rehace si cambia el tamaño del
+ * escenario, salvo mientras el carrito esconde la barra de scroll.
+ */
 export async function mountCereal(
   hero: HTMLElement,
   still: boolean,
@@ -36,23 +39,41 @@ export async function mountCereal(
   );
 
   let crunch: Crunch | null = null;
+  const size = () => `${stage.clientWidth}×${stage.clientHeight}`;
+  let built = '';
   const build = () => {
     crunch?.destroy();
     const buy = stage.querySelector<HTMLElement>('[data-compra]');
     const room = buy ? stage.clientHeight - buy.offsetTop - buy.offsetHeight : 0;
     crunch = new Engine({ canvas, stage, ledges: findLedges(stage), room, still });
+    built = size();
     onBuild?.(crunch);
   };
   build();
 
-  let width = stage.clientWidth;
+  // Se rehace cuando el escenario cambia de tamaño con la ventana. En táctil, su alto no cambia
+  // con las barras del navegador (ver --svh en global.css). En computador, al abrir el carrito
+  // se va la barra de scroll y el escenario se ensancha: mientras tanto no se rehace, porque
+  // haría caer el cereal otra vez, y al cerrarlo vuelve al tamaño con que se armó. Si al
+  // cerrarlo queda de otro tamaño, porque la ventana cambió o porque se armó sin la barra, se
+  // rehace entonces.
+  const open = () => document.documentElement.classList.contains('lenis-stopped');
   let timer = 0;
-  new ResizeObserver(() => {
-    if (stage.clientWidth === width) return;
-    width = stage.clientWidth;
+  const check = () => {
     clearTimeout(timer);
-    timer = window.setTimeout(build, 200);
-  }).observe(stage);
+    if (open() || size() === built) return;
+    timer = window.setTimeout(() => {
+      if (!open()) build();
+    }, 200);
+  };
+  new ResizeObserver(check).observe(stage);
+  // Donde la barra de scroll no ocupa espacio, como en un Mac con trackpad, cerrar el carrito
+  // no cambia el escenario y no avisa lo anterior: se revisa también cuando Lenis vuelve a andar.
+  let stopped = open();
+  new MutationObserver(() => {
+    if (stopped && !open()) check();
+    stopped = open();
+  }).observe(document.documentElement, { attributeFilter: ['class'] });
   new IntersectionObserver(([entry]) => crunch?.setVisible(entry?.isIntersecting ?? true)).observe(
     stage,
   );
