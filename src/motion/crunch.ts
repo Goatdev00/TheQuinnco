@@ -42,6 +42,8 @@ const RAIN = WALL | FIXED;
 const ALL = 0xffffffff;
 /** Desde qué alto cae lo más alto, en altos del escenario por encima de él. */
 const SPREAD = 2;
+/** De lo que se quita de encima de una bolsa (ver `Ledge.keep`), la parte que cae a su lado. */
+const ASIDE = 0.5;
 /**
  * Lo fijo puede quedar un poco encajado en sus vecinos, que se movieron después de que se fijó.
  * Al soltarlo, Matter lo saca de ellos en estos primeros pasos.
@@ -94,6 +96,8 @@ export interface Ledge {
   y1: number;
   x2: number;
   y2: number;
+  /** Qué parte de lo que cae justo encima se suelta: con 0,5 la bolsa recibe la mitad. */
+  keep?: number;
 }
 
 interface Options {
@@ -135,7 +139,12 @@ export class Crunch {
   private order: Piece[] = [];
   private readonly events = new AbortController();
   private readonly density = Math.min(window.devicePixelRatio || 1, 2);
-  private readonly born = performance.now();
+  /**
+   * Cuánta física lleva la caída, en ms. La gravedad fuerte dura los primeros 2,5 s de
+   * física, no del reloj: si la página carga más abajo, el cereal cae igual de rápido al
+   * volver a la portada.
+   */
+  private fallen = 0;
   private width = 0;
   private height = 0;
   private frame = 0;
@@ -397,13 +406,19 @@ export class Crunch {
       let lane = 0.06 + random() * 0.88;
       // En pantallas anchas cae a los lados del titular.
       if (!small) lane = random() < 0.5 ? 0.08 + random() * 0.28 : 0.6 + random() * 0.3;
-      add(
-        shape(w * lane, -40 - random() * h * SPREAD, r, single, random() * 6),
-        r,
-        single,
-        i,
-        random,
-      );
+      let x = w * lane;
+      const below = ledges.find((l) => x >= Math.min(l.x1, l.x2) && x <= Math.max(l.x1, l.x2));
+      if (below?.keep !== undefined && random() >= below.keep) {
+        // Lo que no le toca a la bolsa cae a su lado, como lo que rodaba por su borde, salvo
+        // una parte (`ASIDE`): así el piso recibe lo mismo que antes.
+        if (random() >= ASIDE) continue;
+        const side =
+          random() < 0.5
+            ? Math.min(below.x1, below.x2) - r * 2
+            : Math.max(below.x1, below.x2) + r * 2;
+        x = Math.max(r, Math.min(w - r, side));
+      }
+      add(shape(x, -40 - random() * h * SPREAD, r, single, random() * 6), r, single, i, random);
     }
     Composite.add(
       this.engine.world,
@@ -537,8 +552,9 @@ export class Crunch {
       while (this.carry >= STEP) {
         this.step();
         this.carry -= STEP;
+        this.fallen += STEP;
       }
-      if (now - this.born > 2500) this.engine.gravity.y = REST_GRAVITY;
+      if (this.fallen > 2500) this.engine.gravity.y = REST_GRAVITY;
     }
     this.last = now;
     this.gust *= 0.9;

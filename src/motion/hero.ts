@@ -8,6 +8,12 @@ const LEDGES = {
   mini: [0, 0.07, 0.6, 0],
 } as const;
 
+/**
+ * Qué parte de lo que cae justo encima se suelta sobre cada bolsa. Encima cae más de lo que
+ * cabe y lo demás rueda al piso: con un tercio, la bolsa pequeña queda con la mitad.
+ */
+const KEEP: Partial<Record<keyof typeof LEDGES, number>> = { mini: 0.35 };
+
 function findLedges(stage: HTMLElement): Ledge[] {
   return Object.entries(LEDGES).flatMap(([name, [x1, y1, x2, y2]]) => {
     const image = stage.querySelector<HTMLElement>(`[data-mano="${name}"] img`);
@@ -17,7 +23,15 @@ function findLedges(stage: HTMLElement): Ledge[] {
     const left = hand.offsetLeft;
     const top = hand.offsetTop;
     const { offsetWidth: w, offsetHeight: h } = image;
-    return [{ x1: left + x1 * w, y1: top + y1 * h, x2: left + x2 * w, y2: top + y2 * h }];
+    return [
+      {
+        x1: left + x1 * w,
+        y1: top + y1 * h,
+        x2: left + x2 * w,
+        y2: top + y2 * h,
+        keep: KEEP[name as keyof typeof LEDGES],
+      },
+    ];
   });
 }
 
