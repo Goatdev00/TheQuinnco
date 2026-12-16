@@ -2,6 +2,7 @@
  * npm run media             fotos, recortes y videos
  * npm run media -- fotos    solo fotos
  * npm run media -- videos   solo videos (pide ffmpeg: FFMPEG_PATH o en el PATH)
+ * npm run media -- videos besties-loop   solo ese video
  * npm run media -- recortes solo recortes con transparencia
  */
 import { execFileSync } from 'node:child_process';
@@ -18,6 +19,8 @@ const FFMPEG = process.env.FFMPEG_PATH ?? 'ffmpeg';
 const MB = 1024 * 1024;
 const only = process.argv[2];
 const runs = (step) => !only || only === step;
+/** Con un nombre después del paso, solo ese archivo. */
+const pick = process.argv[3];
 
 mkdirSync(IMG, { recursive: true });
 mkdirSync(VID, { recursive: true });
@@ -45,6 +48,7 @@ if (runs('videos')) {
   const ff = (...args) =>
     execFileSync(FFMPEG, ['-hide_banner', '-loglevel', 'error', '-y', ...args]);
   for (const { name, src, cuts, audio, maxMB, posterAt } of videos) {
+    if (pick && name !== pick) continue;
     const input = join(RAW, src);
     if (!existsSync(input)) {
       console.warn(`Falta ${input}: se conserva ${name}.mp4.`);

@@ -188,6 +188,48 @@ test('la sección de eventos muestra el portafolio y cómo llevarnos a un evento
   await expect(section.locator('[data-evento-molde]')).toHaveCount(0);
 });
 
+test('el encuentro Besties va destacado, con el video de principal y sus fotos', async ({
+  page,
+  isMobile,
+}) => {
+  await page.goto('./#eventos');
+  const featured = page.locator('[data-destacado]');
+  await expect(featured.getByRole('heading', { name: 'Encuentro Besties' })).toBeVisible();
+  await expect(featured.locator('[data-loop]')).toHaveAttribute('data-loop', /besties-loop\.mp4$/);
+  await expect(featured.locator('.foto img')).toHaveCount(4);
+  // Sin otros eventos no queda un carril vacío debajo.
+  await expect(page.locator('[data-carril]')).toBeHidden();
+  const tiles = await featured.locator('.pieza').evaluateAll((list) =>
+    list.map((tile) => {
+      const { left, right, top, bottom, width, height } = tile.getBoundingClientRect();
+      return { left, right, top, bottom, width, height };
+    }),
+  );
+  const [video, ...photos] = tiles;
+  if (!video) throw new Error('Sin video');
+  if (isMobile) {
+    // Una fila del mismo alto que se desliza: lo último queda fuera, a la derecha.
+    for (const photo of photos) expect(Math.round(photo.height)).toBe(Math.round(video.height));
+    expect(Math.max(...photos.map((photo) => photo.right))).toBeGreaterThan(390);
+  } else {
+    // El video ocupa dos filas, de lo alto de las primeras fotos a lo bajo de las últimas, y las
+    // fotos llenan el resto del ancho de la columna.
+    const top = Math.min(...photos.map((photo) => photo.top));
+    const bottom = Math.max(...photos.map((photo) => photo.bottom));
+    expect(Math.abs(video.top - top)).toBeLessThan(1);
+    expect(Math.abs(video.bottom - bottom)).toBeLessThan(1);
+    for (const photo of photos) expect(photo.left).toBeGreaterThan(video.right);
+    const column = await page.locator('[data-eventos] .portafolio').evaluate((el) => {
+      const box = el.getBoundingClientRect();
+      return { left: box.left, right: box.right };
+    });
+    expect(Math.abs(video.left - column.left)).toBeLessThan(1);
+    expect(Math.abs(Math.max(...photos.map((photo) => photo.right)) - column.right)).toBeLessThan(
+      1,
+    );
+  }
+});
+
 test('en el teléfono, la página no salta cuando la barra del navegador aparece o se va', async ({
   page,
   isMobile,
@@ -331,8 +373,9 @@ test('bajo el botón hay bastante cereal, sin tapar la frase', async ({ page, is
       };
     });
     expect(text, `${width}×${height}: cereal debajo de la frase`).toBe(0);
-    // Con el doble de quinoa, el montón cubre entre 0,41 (1440) y 0,81 (celular). Con la
-    // mitad, que era lo de antes, cubría entre 0,24 y 0,51: este mínimo no lo deja volver.
+    // Con el doble de quinoa, todo cayendo, el montón cubre entre 0,41 (1440) y 0,80
+    // (celular). Con la mitad, que era lo de antes, cubría entre 0,24 y 0,51: este mínimo no
+    // lo deja volver.
     expect(below, `${width}×${height}: muy poco cereal`).toBeGreaterThan(0.35);
   }
 });

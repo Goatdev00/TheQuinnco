@@ -1,0 +1,149 @@
+---
+/**
+ * Un evento con video: el video de principal y sus fotos al lado. En el celular van en fila y
+ * se deslizan de lado; en pantalla ancha, el video ocupa dos filas y las fotos llenan el resto.
+ */
+import Foto from '@/components/Foto.astro';
+import LoopVideo from '@/components/LoopVideo.astro';
+import type { StaticEvent } from '@/data/events';
+
+interface Props {
+  event: StaticEvent & { video: NonNullable<StaticEvent['video']> };
+  meta: string;
+}
+
+const { event, meta } = Astro.props;
+const photos = [{ photo: event.photo, alt: event.alt }, ...(event.gallery ?? [])];
+---
+
+<article class="destacado" data-evento={event.id} data-destacado>
+  <div class="mosaico" tabindex="0" role="group" aria-label={`Video y fotos: ${event.name}`}>
+    <LoopVideo
+      name={event.video.name}
+      poster={event.video.poster}
+      label={event.video.label}
+      class="pieza video"
+    />
+    {photos.map(({ photo, alt }) => (
+      <div class="pieza foto">
+        <Foto
+          src={photo}
+          {alt}
+          sizes="(width >= 56rem) 14vw, 22rem"
+          widths={[320, 480, 768, 1080]}
+        />
+      </div>
+    ))}
+  </div>
+  <div class="texto">
+    <h3>{event.name}</h3>
+    <p class="donde" hidden={!meta}>
+      {meta}
+    </p>
+    <p class="resumen" hidden={!event.summary}>
+      {event.summary}
+    </p>
+  </div>
+</article>
+
+<style>
+  /* En el celular, una fila del mismo alto que se desliza y llega hasta los bordes de la
+     pantalla, como el carril de los demás eventos. El ancho de cada pieza sale del alto. */
+  .mosaico {
+    --alto-pieza: 27rem;
+    display: grid;
+    grid-auto-flow: column;
+    grid-auto-columns: max-content;
+    gap: 0.75rem;
+    margin-top: 1rem;
+    margin-inline: calc(-1 * var(--fuera));
+    padding-inline: var(--fuera);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: var(--fuera);
+  }
+
+  .mosaico::-webkit-scrollbar {
+    display: none;
+  }
+
+  .mosaico > :global(.pieza) {
+    overflow: hidden;
+    height: var(--alto-pieza);
+    border-radius: 1.25rem;
+    background: color-mix(in srgb, var(--cacao) 12%, var(--vainilla));
+    scroll-snap-align: start;
+  }
+
+  .mosaico > :global(.video) {
+    width: calc(var(--alto-pieza) * 9 / 16);
+    aspect-ratio: auto;
+  }
+
+  .foto {
+    width: calc(var(--alto-pieza) * 4 / 5);
+  }
+
+  .foto :global(img),
+  .foto :global(picture) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .texto {
+    display: grid;
+    gap: 0.35rem;
+    margin-top: 1.25rem;
+  }
+
+  h3 {
+    font-size: 1.375rem;
+    line-height: 1.1;
+  }
+
+  .texto p {
+    max-width: 34rem;
+    line-height: 1.4;
+    text-align: start;
+  }
+
+  .donde {
+    font-weight: 700;
+  }
+
+  [hidden] {
+    display: none;
+  }
+
+  /* En pantalla ancha no hace falta deslizar: el video, más ancho, ocupa dos filas y las cuatro
+     fotos quedan de 4:5 en las otras dos columnas. Con 45 : 32 : 32, el alto del video es el de
+     dos fotos. */
+  @media (width >= 56rem) {
+    .mosaico {
+      grid-auto-flow: row;
+      grid-template-columns: minmax(0, 45fr) minmax(0, 32fr) minmax(0, 32fr);
+      margin-inline: 0;
+      padding-inline: 0;
+      overflow: visible;
+    }
+
+    .mosaico > :global(.pieza) {
+      width: auto;
+      height: auto;
+    }
+
+    /* Sin `contain`, el póster vertical haría más altas las filas de las fotos. */
+    .mosaico > :global(.video) {
+      grid-row: span 2;
+      contain: size;
+    }
+
+    .foto {
+      aspect-ratio: 4 / 5;
+    }
+  }
+</style>

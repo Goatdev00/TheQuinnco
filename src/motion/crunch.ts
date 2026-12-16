@@ -1,6 +1,6 @@
 /**
- * El cereal del hero, con física real. Cae sobre el que ya está en el piso, rebota en el
- * borde de las bolsas, se apila abajo y responde al puntero. Al hacer scroll se va con las manos:
+ * El cereal del hero, con física real. Cae, rebota en el borde de las bolsas, se apila abajo
+ * y responde al puntero. Al hacer scroll se va con las manos:
  * cada mitad sigue a la suya, y si devuelves el scroll, vuelve a su sitio.
  */
 import Matter from 'matter-js';
@@ -23,11 +23,28 @@ const COLUMN = 48;
 const BOUND = 1.5;
 /** Con más cambios que estos en un cuadro, la capa de lo quieto se rehace entera. */
 const MANY = 40;
-/** Lo que tarda en aparecer, en ms, el cereal que ya está en el piso al arrancar. */
-const SHOW = 400;
 /**
- * Lo del piso está más junto de lo que la física deja, para que el montón no pase del botón.
- * Al soltarlo, Matter lo saca de sus vecinos en estos primeros pasos.
+ * Lo que va más lento que esto, en px por paso, también girando, durante `QUIET` pasos seguidos
+ * queda fijo. Más rápido no puede ir tanto tiempo sin apoyo: la gravedad suma 0,6 px por paso.
+ */
+const CALM = 0.5;
+const QUIET = 8;
+/**
+ * Categorías de choque. Lo que no dice ninguna, como el piso y los bordes de las bolsas, es
+ * `WALL`. Mientras llueve, los granos chocan solo con eso y con lo fijo (`RAIN`): con los racimos
+ * que todavía se mueven eran la mitad de los choques. Son chicos y se dibujan detrás de los
+ * racimos: si alguno pasa por detrás de uno, no se nota.
+ */
+const WALL = 0x0001;
+const FIXED = 0x0002;
+const CLUSTER = 0x0004;
+const RAIN = WALL | FIXED;
+const ALL = 0xffffffff;
+/** Desde qué alto cae lo más alto, en altos del escenario por encima de él. */
+const SPREAD = 2;
+/**
+ * Lo fijo puede quedar un poco encajado en sus vecinos, que se movieron después de que se fijó.
+ * Al soltarlo, Matter lo saca de ellos en estos primeros pasos.
  */
 const SETTLE = 6;
 /** Cuánto queda en cada paso de lo que la pieza todavía no muestra que se movió. */
@@ -51,8 +68,10 @@ interface Piece {
   ka: number;
   /** Salió de la capa y se dibuja aparte, encima de ella (ver `rising`). */
   risen: boolean;
-  /** Cuánto se achica su forma de choque al soltarse del piso (ver `release`). */
-  seat: number;
+  /** La franja de `columns` donde quedó fija, o -1. */
+  column: number;
+  /** Cuántos pasos seguidos lleva casi quieta (ver `CALM`). */
+  calm: number;
   /** Cuál de los dibujos de su tipo usa. */
   look: number;
   /**
@@ -107,54 +126,6 @@ const clamp = (v: number) => Math.max(0, Math.min(1, v));
 const every = () => true;
 /** Lo que se mueve y nunca salió de la capa: se dibuja encima de todo. */
 const fresh = (piece: Piece) => !piece.kept && !piece.risen;
-
-/**
- * Acomoda piezas sin física, una por una, como quedan al caer: cada una baja hasta tocar lo
- * que ya hay y rueda hacia el lado más bajo mientras la pendiente pase de unos 27°. Devuelve
- * el centro de cada pieza y, por columna de un píxel, la altura de la superficie que queda.
- * `lane` es la fracción del ancho donde cae; `radius`, su tamaño.
- */
-function heap(
-  width: number,
-  floor: number,
-  items: readonly { lane: number; radius: number }[],
-): { spots: { x: number; y: number }[]; top: Float32Array } {
-  // Para cada columna de un píxel, la altura de lo más alto que hay en ella.
-  const top = new Float32Array(Math.ceil(width) + 1).fill(floor);
-  const span = (x: number, r: number) => [
-    Math.max(0, Math.floor(x - r)),
-    Math.min(top.length - 1, Math.ceil(x + r)),
-  ];
-  const restAt = (x: number, r: number): number => {
-    let y = floor - r;
-    const [from = 0, to = 0] = span(x, r);
-    for (let i = from; i <= to; i++) {
-      const dx = i - x;
-      y = Math.min(y, (top[i] ?? floor) - Math.sqrt(Math.max(0, r * r - dx * dx)));
-    }
-    return y;
-  };
-  const spots = items.map(({ lane, radius: r }) => {
-    let x = Math.min(width - r, Math.max(r, width * lane));
-    let y = restAt(x, r);
-    const step = r * 0.8;
-    for (let k = 0; k < 10; k++) {
-      const left = x - step >= r ? restAt(x - step, r) : -Infinity;
-      const right = x + step <= width - r ? restAt(x + step, r) : -Infinity;
-      const lower = Math.max(left, right);
-      if (lower < y + r * 0.4) break;
-      x += left > right ? -step : step;
-      y = lower;
-    }
-    const [from = 0, to = 0] = span(x, r);
-    for (let i = from; i <= to; i++) {
-      const dx = i - x;
-      top[i] = Math.min(top[i] ?? floor, y - Math.sqrt(Math.max(0, r * r - dx * dx)));
-    }
-    return { x, y };
-  });
-  return { spots, top };
-}
 
 export class Crunch {
   private readonly engine = Engine.create({ enableSleeping: true });
@@ -220,18 +191,18 @@ export class Crunch {
    */
   private readonly crowd: Piece[][] = [];
   private slack = 0;
-  /** Piezas fijas del piso que todavía no están en la física: no las toca nada de lo que cae. */
+  /** Granos fijos, que salen de la física: no los toca nada de lo que cae. */
   private readonly outside = new Set<Matter.Body>();
-  /** Los racimos tapados por otros: entran a la física la primera vez que algo se suelta. */
-  private buried: Matter.Body[] = [];
-  /** Lo del piso, repartido por franjas de `COLUMN` px según dónde quedó. */
+  /** Lo fijo del piso, repartido por franjas de `COLUMN` px según dónde quedó. */
   private readonly columns: Piece[][] = [];
   /** El radio de la pieza más grande: hasta ahí hay que buscar a los lados. */
   private biggest = 0;
-  /** El centro más alto de lo que está en el piso desde el comienzo. */
+  /** El centro más alto de lo que se ha fijado en el piso. */
   private floorTop = 0;
   /** Si ya se dibujó el primer cuadro. */
   private shown = false;
+  /** Si todavía está cayendo el cereal del comienzo (ver `RAIN`). */
+  private raining = true;
   /** Los dibujos de las piezas, del tamaño mayor de cada tipo (ver `drawLooks`). */
   private looks: { clusters: HTMLCanvasElement[]; grains: HTMLCanvasElement[]; sizes: number[] } = {
     clusters: [],
@@ -357,13 +328,13 @@ export class Crunch {
 
     // Mitad racimos y mitad granos sueltos. Tanto cereal como quepa debajo del botón, sin
     // tapar la frase: cada pareja, ya apilada, ocupa en promedio `area`. El tope cuida la
-    // fluidez. Eso es lo que cae; otro tanto ya está en el piso al empezar (ver `heap`), así
-    // que el montón es el doble. En un celular bajo sube por detrás del botón, que va encima;
-    // donde manda el tope queda por debajo. Nunca llega a la frase.
+    // fluidez. Todo cae: nada está en el piso al empezar. En un celular bajo el montón sube
+    // por detrás del botón, que va encima; donde manda el tope queda por debajo. Nunca llega
+    // a la frase.
     const phone = w < 600;
-    const area = phone ? 260 : small ? 300 : 800;
-    const most = phone ? 120 : small ? 160 : 200;
-    const pairs = Math.round(Math.max(10, Math.min(most, (w * room) / area)));
+    const area = phone ? 130 : small ? 150 : 400;
+    const most = phone ? 240 : small ? 320 : 400;
+    const pairs = Math.round(Math.max(20, Math.min(most, (w * room) / area)));
     // Los racimos miden la mitad que antes; los granos, lo que un grano inflado.
     const chunk: readonly [number, number] = small ? [5.5, 10.5] : [7.5, 16];
     const loose: readonly [number, number] = small ? [2.4, 3.4] : [3, 4.4];
@@ -372,8 +343,9 @@ export class Crunch {
     // Para chocar bastan un cuadrado y un hexágono: cada lado de más encarece cada choque, y
     // un círculo de Matter tiene al menos diez. El grano no se dibuja girado, así que su
     // forma no se ve. Los radios compensan las esquinas: el tamaño medio del choque es
-    // 0,93 `r` en los granos y 0,89 `r` en los racimos.
-    const corner = (single: boolean) => (single ? 1.09 : 0.95);
+    // 0,93 `r` en los granos. En los racimos es 0,75 `r`: se traban un poco entre ellos, como
+    // el cereal de verdad, y así el montón que cae entero queda igual de bajo que antes.
+    const corner = (single: boolean) => (single ? 1.09 : 0.8);
     const shape = (x: number, y: number, r: number, single: boolean, angle: number) =>
       Bodies.polygon(x, y, single ? 4 : 6, r * corner(single), {
         restitution: single ? 0.2 : 0.28,
@@ -384,7 +356,9 @@ export class Crunch {
         sleepThreshold: 20,
         // Los granos sueltos no chocan entre sí: se acomodan entre los racimos y cuestan
         // mucho menos de calcular.
-        ...(single && { collisionFilter: { group: -1 } }),
+        collisionFilter: single
+          ? { group: -1, category: WALL, mask: RAIN }
+          : { category: CLUSTER, mask: ALL },
       });
     const add = (body: Matter.Body, r: number, single: boolean, i: number, random: Random) => {
       const pool = single ? this.looks.grains : this.looks.clusters;
@@ -400,7 +374,8 @@ export class Crunch {
         ky: 0,
         ka: 0,
         risen: false,
-        seat: 1,
+        column: -1,
+        calm: 0,
         look,
         ox: 0,
         oy: 0,
@@ -415,47 +390,6 @@ export class Crunch {
       return piece;
     };
 
-    // Lo que ya está en el piso, con su propia secuencia: lo que cae es igual que si no
-    // estuviera. Queda fijo y se dibuja una sola vez, en su capa, hasta que el puntero lo
-    // mueve. En la física entran solo los racimos de encima, que son los que tocan lo que cae.
-    // Los granos (lo que cae los atraviesa o casi no los nota) y los racimos tapados esperan
-    // afuera: con todo adentro, cada paso de física costaba entre un 30 y un 55 % más.
-    const floor = seeded(13);
-    const bed = Array.from({ length: pairs * 2 }, (_, i) => {
-      const single = i % 2 === 1;
-      const [min, max] = single ? loose : chunk;
-      const r = min + floor() * (max - min);
-      const lane = small
-        ? 0.06 + floor() * 0.88
-        : floor() < 0.5
-          ? 0.08 + floor() * 0.28
-          : 0.6 + floor() * 0.3;
-      // Se apoyan con la mitad de su radio, o menos los granos: al caer, las piezas encajan
-      // entre sí y parte queda sobre las bolsas. Así el montón sube lo mismo que con física.
-      return { single, r, lane, radius: r * (single ? 0.35 : 0.5) };
-    });
-    const { spots, top } = heap(w, h, bed);
-    this.floorTop = h;
-    spots.forEach(({ x, y }, i) => {
-      const { single, r, radius } = bed[i] as (typeof bed)[number];
-      // Los granos quedan un poco hundidos entre los racimos, como al caer.
-      const body = shape(x, y + (single ? floor() * r * 0.5 : 0), r, single, floor() * 6);
-      Body.setStatic(body, true);
-      const piece = add(body, r, single, i, floor);
-      // Fija, choca con su tamaño entero: es en lo que se apoya lo que cae, y con uno menor los
-      // granos atravesaban el montón. Al soltarse choca con el tamaño con que se acomodó, con
-      // los lados de su polígono a `radius` del centro (ver `release`).
-      piece.seat = radius / Math.cos(Math.PI / (single ? 4 : 6)) / (r * corner(single));
-      (this.columns[Math.floor(x / COLUMN)] ??= []).push(piece);
-      this.floorTop = Math.min(this.floorTop, body.position.y);
-      if (single) this.outside.add(body);
-      // Tapado: su borde de arriba queda más de un racimo grande por debajo de la superficie.
-      else if (body.position.y - r - (top[Math.round(x)] ?? h) > chunk[1]) {
-        this.outside.add(body);
-        this.buried.push(body);
-      }
-    });
-
     for (let i = 0; i < pairs * 2; i++) {
       const single = i % 2 === 1;
       const [min, max] = single ? loose : chunk;
@@ -464,7 +398,7 @@ export class Crunch {
       // En pantallas anchas cae a los lados del titular.
       if (!small) lane = random() < 0.5 ? 0.08 + random() * 0.28 : 0.6 + random() * 0.3;
       add(
-        shape(w * lane, -40 - random() * h * 0.62, r, single, random() * 6),
+        shape(w * lane, -40 - random() * h * SPREAD, r, single, random() * 6),
         r,
         single,
         i,
@@ -473,15 +407,16 @@ export class Crunch {
     }
     Composite.add(
       this.engine.world,
-      this.pieces.map((p) => p.body).filter((body) => !this.outside.has(body)),
+      this.pieces.map((p) => p.body),
     );
     this.order = [
       ...this.pieces.filter((piece) => piece.loose),
       ...this.pieces.filter((piece) => !piece.loose),
     ];
+    this.floorTop = h;
     // Lo más alto que queda quieto es el borde de una bolsa con unas piezas encima. Lo que
     // quede más arriba no entra a la capa: se dibuja aparte en cada cuadro.
-    const shelf = Math.min(this.floorTop, ...ledges.flatMap((l) => [l.y1, l.y2]));
+    const shelf = Math.min(h, ...ledges.flatMap((l) => [l.y1, l.y2]));
     this.rest = Math.max(0, shelf - chunk[1] * SPRITE_HALF * 3);
   }
 
@@ -494,7 +429,17 @@ export class Crunch {
     }
     Engine.update(this.engine, STEP);
     for (const piece of this.easing) this.glide(piece);
-    for (const { body } of this.pieces) {
+    for (const piece of this.pieces) {
+      const { body } = piece;
+      if (body.isStatic) continue;
+      const calm = body.speed < CALM && Math.abs(body.angularVelocity) * piece.radius < CALM;
+      // Lo que se tiene quieto en la mano empieza a contar al soltarlo: si no, quedaría fijo
+      // en el aire.
+      piece.calm = calm && piece !== this.held ? piece.calm + 1 : 0;
+      if ((body.isSleeping || piece.calm >= QUIET) && piece !== this.held) {
+        this.fix(piece);
+        continue;
+      }
       if (body.isSleeping || body.speed <= TOP_SPEED) continue;
       const k = TOP_SPEED / body.speed;
       Body.setVelocity(body, { x: body.velocity.x * k, y: body.velocity.y * k });
@@ -502,7 +447,34 @@ export class Crunch {
   }
 
   /**
-   * Lo recién soltado del piso estaba encajado entre sus vecinos, y Matter lo saca de golpe:
+   * Lo que queda quieto, o casi, queda fijo en el piso hasta que el puntero lo suelta. Lo que
+   * cae después se apoya en él sin moverlo. Sin esto, mientras seguía cayendo cereal, cada golpe
+   * mantenía despierto el montón entero, y la física costaba el doble. Los granos fijos salen de
+   * la física: lo que cae los atraviesa o casi no los nota.
+   */
+  private fix(piece: Piece): void {
+    const { body } = piece;
+    Body.setStatic(body, true);
+    if (!piece.loose) body.collisionFilter.category = FIXED;
+    piece.calm = 0;
+    this.stirred.delete(piece);
+    const { x, y } = body.position;
+    const column = Math.max(0, Math.floor(x / COLUMN));
+    if (column !== piece.column) {
+      const old = this.columns[piece.column];
+      if (old) old.splice(old.indexOf(piece), 1);
+      (this.columns[column] ??= []).push(piece);
+      piece.column = column;
+    }
+    this.floorTop = Math.min(this.floorTop, y);
+    if (piece.loose && !this.outside.has(body)) {
+      Composite.remove(this.engine.world, body);
+      this.outside.add(body);
+    }
+  }
+
+  /**
+   * Lo recién soltado del piso puede estar encajado entre sus vecinos, y Matter lo saca de golpe:
    * eso no se dibuja de una vez sino de a poco, como si saliera empujado. Lo demás de su
    * movimiento se ve tal cual, también el de la pieza que va de la mano.
    */
@@ -524,14 +496,22 @@ export class Crunch {
     }
   }
 
+  /** Ya cayó todo: desde ahora los granos chocan también con los racimos. */
+  private dry(): void {
+    if (!this.raining) return;
+    this.raining = false;
+    for (const { body, loose } of this.pieces) if (loose) body.collisionFilter.mask = ALL;
+  }
+
   /** Apila sin mostrar la caída, en tandas cortas para no bloquear la página. */
   private settle(steps = 480): void {
-    // Lo fijo del piso casi no cuesta: el lote se mide con lo que cae.
-    const moving = this.pieces.filter((p) => !p.body.isStatic).length;
+    // Lo fijo del piso casi no cuesta: el lote se mide con lo que todavía se mueve.
+    const moving = Math.max(1, this.pieces.filter((p) => !p.body.isStatic).length);
     const batch = Math.max(4, Math.round(3200 / moving));
     for (let i = 0; i < batch; i++) this.step();
     if (steps > batch) this.frame = requestAnimationFrame(() => this.settle(steps - batch));
     else {
+      this.dry();
       this.draw();
       this.options.stage.dataset.apilado = '';
     }
@@ -567,23 +547,16 @@ export class Crunch {
       ? this.drag !== null || this.pieces.some((p) => !p.body.isSleeping && !p.body.isStatic)
       : Math.abs(this.gust) > 0.01;
     if (moving && this.visible) this.frame = requestAnimationFrame(this.tick);
-    else if (!moving && physics) this.prefetch();
+    else if (!moving && physics) {
+      this.dry();
+      this.prefetch();
+    }
   };
 
   private draw(): void {
     const { ctx, exit } = this;
     const { canvas, still } = this.options;
-    // Al arrancar, el cereal aparece de a poco mientras asoma lo primero que cae: de una vez,
-    // el piso se veía como un salto. Aparece el canvas entero, así que da igual si la página ya
-    // va bajando o si algo se suelta mientras tanto. Sin animación sale entero, ya apilado.
-    if (!this.shown) {
-      this.shown = true;
-      if (!still)
-        canvas.animate(
-          { opacity: [0, 1] },
-          { duration: SHOW, easing: 'cubic-bezier(0.5, 1, 0.89, 1)' },
-        );
-    }
+    this.shown = true;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // Lo quieto está en su capa y aquí solo se copia. En la salida todo se mueve con las
@@ -649,8 +622,8 @@ export class Crunch {
 
     // Entra lo quieto que no toca nada de lo que se dibuja aparte antes que él: queda encima de
     // la capa y debajo de lo demás, como iba. Si no, espera: un grano que todavía rueda bajo un
-    // racimo dormido pasaría de golpe por encima. Primero los granos: lo que entra junto, como
-    // el piso al arrancar, queda con los racimos encima, igual que lo que se mueve.
+    // racimo dormido pasaría de golpe por encima. Primero los granos: lo que entra junto queda
+    // con los racimos encima, igual que lo que se mueve.
     this.clearCrowd();
     let back = false;
     for (const piece of this.rising) back = this.enter(piece, top, mark) || back;
@@ -1055,24 +1028,13 @@ export class Crunch {
       );
   }
 
-  /**
-   * Suelta una pieza que estaba fija en el piso: desde ahora tiene física y se dibuja sola.
-   * La primera vez entran a la física los racimos tapados, antes de que algo los destape.
-   */
+  /** Suelta una pieza que estaba fija en el piso: desde ahora tiene física y se dibuja sola. */
   private release(piece: Piece): void {
     const { body } = piece;
-    if (this.buried.length) {
-      for (const covered of this.buried) this.outside.delete(covered);
-      Composite.add(this.engine.world, this.buried);
-      this.buried = [];
-    }
     if (this.outside.delete(body)) Composite.add(this.engine.world, body);
-    // Estaba más junta de lo que la física deja, para que el montón no pase del botón. Suelta,
-    // choca con el tamaño con que se acomodó: con el entero, Matter la sacaría de sus vecinos
-    // empujándolos, y el montón crecería donde se toca. Al dejar de estar fija recupera la
-    // masa y el giro de la pieza entera, que Matter guardó al fijarla.
-    Body.scale(body, piece.seat, piece.seat);
+    // Al dejar de estar fija recupera la masa y el giro que Matter guardó al fijarla.
     Body.setStatic(body, false);
+    if (!piece.loose) body.collisionFilter.category = CLUSTER;
     // Lo fijo que ya estaba en la física pudo quedar dormido: despierta al soltarse.
     Sleeping.set(body, false);
     // Lo que se suelta del piso, si sale rápido, suelta a su vez lo que va a tocar.
@@ -1146,7 +1108,7 @@ export class Crunch {
       const distance = Math.hypot(dx, dy);
       if (distance > reach) continue;
       const add = by(dx / (distance || 1), dy / (distance || 1), 1 - distance / reach);
-      // Lo que estaba en el piso desde el comienzo se suelta al tocarlo.
+      // Lo fijo del piso se suelta al tocarlo.
       if (body.isStatic) {
         this.release(piece);
         freed = true;

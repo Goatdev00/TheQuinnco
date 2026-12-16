@@ -17,7 +17,7 @@ Nada de esto impide publicar: cada dato que falta tiene una salida provisional e
 | **Supabase en producción** | Sin él, todo se pide por WhatsApp: no hay pago en línea, el portafolio muestra solo Besties y `/admin/` avisa que falta | Guía en `docs/04-supabase-y-bold.md`; variables `PUBLIC_SUPABASE_URL` y `PUBLIC_SUPABASE_PUBLISHABLE_KEY` en GitHub |
 | **Llaves de Bold y webhook** | Pago en línea apagado | Secretos de las Edge Functions en Supabase; variable `PUBLIC_PAGOS_BOLD` = `1` en GitHub |
 | Cuenta del admin de eventos | Nadie puede subir eventos | Supabase → Authentication, y `private.admins` (ver la guía) |
-| Ciudad y fecha del encuentro Besties | La tarjeta sale sin lugar ni fecha, al final del portafolio | `src/data/events.ts` |
+| Ciudad y fecha del encuentro Besties | El evento destacado sale sin lugar ni fecha | `src/data/events.ts` |
 | Evento de Cali del sábado 19 de diciembre | Nada: el portafolio muestra solo eventos que ya pasaron | Después del evento: con Supabase, desde `/admin/`. Sin él, nombre, lugar, una frase y una foto sin asistentes reconocibles van a `src/data/events.ts` |
 | Autorización de imagen en fotos de eventos | Solo manos, producto y Aleja. El panel pide fotos sin asistentes reconocibles | `src/data/events.ts` y `/admin/` |
 | Envíos: qué pasa si algo llega mal, cambios y devoluciones | "En preparación" en la página de envíos | `src/pages/legal/envios.astro` |

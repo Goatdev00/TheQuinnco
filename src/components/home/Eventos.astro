@@ -10,6 +10,7 @@ import { staticEvents, type StaticEvent } from '@/data/events';
 import { eventMeta, eventPhoto, eventSignature, fetchEvents, type PublicEvent } from '@/lib/events';
 import { hasBackend } from '@/lib/supabase';
 import { whatsappLink } from '@/lib/whatsapp';
+import EventoDestacado from './EventoDestacado.astro';
 import TarjetaEvento from './TarjetaEvento.astro';
 
 // Con qué ancho se ve la foto de cada tarjeta. La tarjeta mide `--ancho` (clamp(15rem, 72vw,
@@ -27,10 +28,17 @@ type Item =
   | { kind: 'base'; date: string; event: PublicEvent }
   | { kind: 'fijo'; date: string | null; event: StaticEvent };
 
+// Los que tienen video van primero, destacados, con sus fotos. Los demás, en el carril.
+const featured = staticEvents.flatMap((event) =>
+  event.video ? [{ ...event, video: event.video }] : [],
+);
+
 // Del más reciente al más viejo; los que no tienen fecha, al final.
 const items: Item[] = [
   ...remote.map((event): Item => ({ kind: 'base', date: event.event_date, event })),
-  ...staticEvents.map((event): Item => ({ kind: 'fijo', date: event.date, event })),
+  ...staticEvents
+    .filter((event) => !event.video)
+    .map((event): Item => ({ kind: 'fijo', date: event.date, event })),
 ].sort((a, b) => (b.date ?? '').localeCompare(a.date ?? ''));
 
 const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
@@ -63,7 +71,17 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
       <p class="etiqueta" id="eventos-lista">
         Donde ya estuvimos
       </p>
-      <div class="carril" data-carril tabindex="0" role="group" aria-labelledby="eventos-lista">
+      {featured.map((event) => (
+        <EventoDestacado {event} meta={eventMeta(event.place, event.city, event.date)} />
+      ))}
+      <div
+        class="carril"
+        data-carril
+        tabindex="0"
+        role="group"
+        aria-labelledby="eventos-lista"
+        hidden={!items.length}
+      >
         <ul data-carril-lista data-eventos-lista data-tamanos={SIZES_BASE}>
           {items.map((item) =>
             item.kind === 'base' ? (
@@ -195,6 +213,8 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
     const rail = list.parentElement;
     const untouched = !rail || rail.scrollLeft < 8;
     list.replaceChildren(...next);
+    // Sin eventos en el carril, no queda un hueco debajo del destacado.
+    if (rail) rail.hidden = !next.length;
     if (untouched) rail?.scrollTo({ left: 0, behavior: 'instant' });
   }
 
@@ -270,6 +290,15 @@ const contact = whatsappLink('Hola, quiero llevar The Quinn Co a mi evento.');
     width: max-content;
     height: calc(var(--ancho) + 12.5rem);
     padding-inline: var(--fuera);
+  }
+
+  .carril[hidden] {
+    display: none;
+  }
+
+  /* Debajo del evento destacado, el carril de los demás. */
+  :global([data-destacado]) + .carril {
+    margin-top: 2rem;
   }
 
   .red {

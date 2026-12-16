@@ -70,4 +70,21 @@ export const videos = [
     maxMB: 8,
     posterAt: 1,
   },
+  {
+    name: 'besties-loop',
+    src: 'VIDEOS BESTIES/RECAP BESTIES.mp4',
+    // Solo los tramos sin primeros planos de asistentes ni el logo del evento: bolsas, el aviso,
+    // el salón de lejos, vasitos y manos sirviendo.
+    cuts: [
+      [1.42, 4.38],
+      [12.4, 13.88],
+      [17.15, 18.28],
+      [23.72, 25.64],
+      [28.25, 29.22],
+      [43.62, 44.58],
+    ],
+    audio: false,
+    maxMB: 2.5,
+    posterAt: 0.6,
+  },
 ];

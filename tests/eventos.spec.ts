@@ -56,9 +56,11 @@ test('un evento que sube el admin aparece en el portafolio sin volver a publicar
   );
   await expect(card.locator('img')).toHaveAttribute('alt', feria.photo_alt);
   await expect(list.locator('[data-evento="otro"]')).toHaveCount(0);
-  // El más reciente va primero; el encuentro Besties, sin fecha, al final.
-  await expect(list.locator(':scope > li').first()).toHaveAttribute('data-evento', feria.id);
-  await expect(list.locator(':scope > li').last()).toHaveAttribute('data-evento', 'besties');
+  // El encuentro Besties, con video, va destacado arriba; el carril, que estaba escondido
+  // porque no tenía nada, aparece con el evento nuevo.
+  await expect(list.locator(':scope > li')).toHaveCount(1);
+  await expect(page.locator('[data-carril]')).toBeVisible();
+  await expect(page.locator('[data-destacado]')).toHaveAttribute('data-evento', 'besties');
   expect(asked).toBe(1);
 
   // El alto del carril es fijo, el ancho de una tarjeta más 12,5 rem: la nueva, con más texto,
@@ -78,7 +80,7 @@ test('un evento que sube el admin aparece en el portafolio sin volver a publicar
       count: photos.length,
     };
   });
-  expect(rail.count).toBe(2);
+  expect(rail.count).toBe(1);
   expect(rail.height).toBe(rail.expected);
   expect(rail.bottoms).toBe(1);
   expect(rail.tall).toBe(true);
@@ -131,7 +133,7 @@ test('un evento que la tabla acepta no desaparece de la web', async ({ page }) =
 test('si la base no responde, el portafolio fijo queda igual', async ({ page }) => {
   await page.route(`${BASE}/**`, (route) => route.abort());
   await page.goto('./#eventos');
-  const items = page.locator('[data-eventos-lista] > li');
-  await expect(items).toHaveCount(1);
-  await expect(items.first()).toHaveAttribute('data-evento', 'besties');
+  await expect(page.locator('[data-destacado]')).toHaveAttribute('data-evento', 'besties');
+  await expect(page.locator('[data-eventos-lista] > li')).toHaveCount(0);
+  await expect(page.locator('[data-carril]')).toBeHidden();
 });
