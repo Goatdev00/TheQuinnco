@@ -1,9 +1,9 @@
 ---
 import familiar from '@/assets/img/recortes/mano-familiar.webp';
 import mini from '@/assets/img/recortes/mano-mini.webp';
-import AddToCart from '@/components/AddToCart.astro';
 import Foto from '@/components/Foto.astro';
 import { claims } from '@/config/site';
+import { url } from '@/lib/url';
 ---
 
 <section class="hero mostaza" data-hero data-tono="claro">
@@ -45,7 +45,9 @@ import { claims } from '@/config/site';
 
     <div class="compra" data-compra>
       <p>{claims.hero}</p>
-      <AddToCart sku="combo" label="Pedir el combo" order />
+      <a class="boton" href={url('#tienda')} data-iman>
+        Quiero mi cereal
+      </a>
     </div>
   </div>
 </section>
@@ -154,6 +156,15 @@ import { claims } from '@/config/site';
     /* Frase de la escena, no texto corrido: sigue la alineación de su bloque. */
     text-align: inherit;
     hyphens: manual;
+  }
+
+  /* Lleva a la tienda, en mayúsculas. El texto va en minúsculas para que el lector de
+     pantalla lo lea como palabras. Siempre en una línea: en dos, el botón sube la frase sobre
+     la bolsa. Con menos margen a los lados cabe desde 375 px. */
+  .compra .boton {
+    padding-inline: 1.25rem;
+    white-space: nowrap;
+    text-transform: uppercase;
   }
 
   /* Pantallas anchas: las manos abrazan una columna central. */

@@ -123,7 +123,7 @@ test('otro municipio pide el nombre y deja el envío por cotizar', async ({ page
 test('"Pedir el combo" abre el carrito y de ahí sale a WhatsApp', async ({ page }) => {
   const sent = await catchWhatsapp(page);
   await page.goto('./');
-  const ask = page.locator('[data-hero]').getByRole('button', { name: 'Pedir el combo' });
+  const ask = page.locator('section.combo').getByRole('button', { name: 'Pedir el combo' });
   const cart = page.getByRole('dialog');
   await ask.click();
   await expect(cart.locator('.lineas li')).toHaveText(/Combo casa \+ contigo.*46\.000/);

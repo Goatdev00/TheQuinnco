@@ -158,6 +158,15 @@ test('el botón del bowl queda sobre el cereal y baja a la tienda', async ({ pag
   await expect(page.getByRole('heading', { name: 'Elige el tuyo' })).toBeInViewport();
 });
 
+test('el botón del inicio dice "Quiero mi cereal" y baja a la tienda', async ({ page }) => {
+  await page.goto('./');
+  const button = page.locator('[data-hero]').getByRole('link', { name: 'Quiero mi cereal' });
+  await expect(button).toHaveCSS('text-transform', 'uppercase');
+  await button.click();
+  await expect(page).toHaveURL(/#tienda$/);
+  await expect(page.getByRole('heading', { name: 'Elige el tuyo' })).toBeInViewport();
+});
+
 test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser, baseURL }) => {
   const context = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? '' });
   const page = await context.newPage();
@@ -167,7 +176,9 @@ test('sin JavaScript se puede leer todo y pedir por WhatsApp', async ({ browser,
   await expect(page.getByRole('button', { name: 'Pedir el combo' })).toHaveCount(0);
   // El portafolio de eventos también se lee sin JavaScript.
   await expect(page.getByRole('heading', { name: 'Encuentro Besties' })).toBeAttached();
-  await page.locator('[data-hero]').getByRole('link', { name: 'Pedir por WhatsApp' }).click();
+  await page.locator('[data-hero]').getByRole('link', { name: 'Quiero mi cereal' }).click();
+  await expect(page).toHaveURL(/#tienda$/);
+  await page.locator('#tienda').getByRole('link', { name: 'Pedir por WhatsApp' }).first().click();
   await expect(page.locator('main a[href^="https://wa.me/"]:not([data-contacto])')).toBeVisible();
   await context.close();
 });
