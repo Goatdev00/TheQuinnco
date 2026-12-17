@@ -41,7 +41,6 @@ function findLedges(stage: HTMLElement): Ledge[] {
  */
 export async function mountCereal(
   hero: HTMLElement,
-  still: boolean,
   onBuild?: (crunch: Crunch) => void,
 ): Promise<void> {
   const stage = hero.querySelector<HTMLElement>('[data-escena]');
@@ -59,7 +58,7 @@ export async function mountCereal(
     crunch?.destroy();
     const buy = stage.querySelector<HTMLElement>('[data-compra]');
     const room = buy ? stage.clientHeight - buy.offsetTop - buy.offsetHeight : 0;
-    crunch = new Engine({ canvas, stage, ledges: findLedges(stage), room, still });
+    crunch = new Engine({ canvas, stage, ledges: findLedges(stage), room });
     built = size();
     onBuild?.(crunch);
   };
@@ -203,7 +202,7 @@ export function heroMotion(hero: HTMLElement): void {
     timeline.to({}, { duration: 0.06 });
   });
 
-  void mountCereal(hero, false, (built) => {
+  void mountCereal(hero, (built) => {
     crunch = built;
     push();
   });

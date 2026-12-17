@@ -142,16 +142,6 @@ const links = [
     position: absolute;
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .cabecera::before,
-    .inicio,
-    .inicio::before,
-    .inicio :global(svg),
-    nav {
-      transition: none;
-    }
-  }
-
   .cabecera[data-tono='oscuro'] {
     --logo-acento: var(--mostaza);
     color: var(--vainilla);

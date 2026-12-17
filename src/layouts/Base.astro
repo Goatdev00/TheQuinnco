@@ -75,9 +75,8 @@ const fullTitle = title.includes(site.name) ? title : `${title} · ${site.name}`
     <Font cssVariable="--fuente-titular" preload />
     <Font cssVariable="--fuente-texto" preload />
     <script is:inline>
-      document.documentElement.classList.add('js');
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches)
-        document.documentElement.classList.add('mueve');
+      // Las animaciones van siempre, también con movimiento reducido: lo pidió la marca.
+      document.documentElement.classList.add('js', 'mueve');
     </script>
     <script is:inline>
       // En táctil el alto de la pantalla se mide una vez por ancho. Ver --svh en global.css.

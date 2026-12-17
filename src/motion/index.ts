@@ -2,12 +2,11 @@ import { loops, readyPhotos, voices } from './media';
 import { shop } from './shop';
 import { watchTone } from './tone';
 
-const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 let fly: ((image: string, source: Element) => void) | null = null;
 
 shop(() => fly);
 watchTone();
-loops(still);
+loops();
 voices();
 
 /** Después del primer pintado, cuando el navegador tenga un respiro. */
@@ -34,11 +33,6 @@ const near = (element: Element, run: () => void) => {
 
 later(() => {
   readyPhotos();
-  if (still) {
-    const hero = document.querySelector<HTMLElement>('[data-hero]');
-    if (hero) void import('./hero').then(({ mountCereal }) => mountCereal(hero, true));
-    return;
-  }
   void import('./scenes').then(({ play, flyToCart }) => {
     fly = flyToCart;
     return play();
@@ -46,5 +40,4 @@ later(() => {
 });
 
 const scoop = document.querySelector<HTMLElement>('[data-scoop]');
-if (scoop)
-  near(scoop, () => void import('./scoop').then(({ scoopScene }) => scoopScene(scoop, still)));
+if (scoop) near(scoop, () => void import('./scoop').then(({ scoopScene }) => scoopScene(scoop)));

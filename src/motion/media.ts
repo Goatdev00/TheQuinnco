@@ -29,15 +29,14 @@ const whenCalm = (run: () => void) => {
 };
 
 /** Loops sin audio: se cargan cerca de la pantalla y se pausan al salir o con el botón. */
-export function loops(still: boolean): void {
+export function loops(): void {
   window.addEventListener('scroll', () => (lastScroll = performance.now()), { passive: true });
   document.querySelectorAll<HTMLElement>('[data-loop]').forEach((box) => {
     const video = box.querySelector('video');
     const toggle = box.querySelector<HTMLButtonElement>('[data-pausa]');
     const source = box.dataset.loop;
     if (!video || !toggle || !source) return;
-    // Con movimiento reducido solo arranca si la persona lo pide.
-    let wanted = !still;
+    let wanted = true;
     let near = false;
     const sync = () => {
       toggle.hidden = false;

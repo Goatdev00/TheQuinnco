@@ -45,7 +45,7 @@ En Git Bash de Windows escribe `BASE_PATH=repo`, sin barra inicial: con ella, Ba
 - Texto corrido justificado, con guiones automáticos. Titulares, entradas (`.lead`), etiquetas, precios, formularios y columnas angostas van a la izquierda (`text-align: start`).
 - Se anima solo `transform` y `opacity`. Nada puede cambiar de tamaño ni reacomodar texto mientras se hace scroll; los titulares se parten con `src/motion/split.ts`.
 - El texto café no puede caer sobre las mangas café de las fotos.
-- Todo se ve sin JavaScript. `.js` y `.mueve` en `<html>` habilitan los estados animados; `.mueve` falta con movimiento reducido.
+- Todo se ve sin JavaScript. `.js` y `.mueve` en `<html>` habilitan los estados animados. Las animaciones van en todos los dispositivos, también con movimiento reducido: lo pidió la marca.
 - Se diseña primero a 390 × 664 px: es lo que queda visible en un iPhone con las barras del navegador. Nada depende del hover.
 - Alturas de pantalla con `var(--svh)` o `var(--alto)`, nunca `vh`, `svh` ni `dvh` directos: en táctil quedan fijas y la página no salta cuando la barra del navegador aparece o se esconde.
 - `compressHTML` sigue reglas de JSX: entre elementos en línea separados por un salto hace falta `{' '}`.

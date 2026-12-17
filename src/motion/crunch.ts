@@ -45,6 +45,13 @@ const SPREAD = 2;
 /** De lo que se quita de encima de una bolsa (ver `Ledge.keep`), la parte que cae a su lado. */
 const ASIDE = 0.5;
 /**
+ * Hasta dónde de la salida sigue la física. Al volver arriba, el último 5 % tarda casi un
+ * segundo, con el scroll y el regreso suave: si la física esperara el cero, el cereal que
+ * venía cayendo se vería colgado en el aire. Aquí casi todo ya se dibuja en su sitio, y lo
+ * de la orilla llega a él de a poco.
+ */
+const RESUME = 0.05;
+/**
  * Lo fijo puede quedar un poco encajado en sus vecinos, que se movieron después de que se fijó.
  * Al soltarlo, Matter lo saca de ellos en estos primeros pasos.
  */
@@ -107,8 +114,6 @@ interface Options {
   ledges: Ledge[];
   /** Alto libre entre el fondo y el botón: con él se calcula cuánto cae. */
   room: number;
-  /** Sin animación: el cereal aparece ya apilado. */
-  still: boolean;
 }
 
 /** Lo quieto ya dibujado, desde la fila `px` del canvas hacia abajo. */
@@ -208,8 +213,6 @@ export class Crunch {
   private biggest = 0;
   /** El centro más alto de lo que se ha fijado en el piso. */
   private floorTop = 0;
-  /** Si ya se dibujó el primer cuadro. */
-  private shown = false;
   /** Si todavía está cayendo el cereal del comienzo (ver `RAIN`). */
   private raining = true;
   /** Los dibujos de las piezas, del tamaño mayor de cada tipo (ver `drawLooks`). */
@@ -231,11 +234,8 @@ export class Crunch {
     options.canvas.addEventListener('contextrestored', () => this.restore(), {
       signal: this.events.signal,
     });
-    if (options.still) this.settle();
-    else {
-      this.listen();
-      this.wake();
-    }
+    this.listen();
+    this.wake();
   }
 
   /** De 0 (todo en su sitio) a 1 (nada en pantalla). `velocity` agita la salida. */
@@ -248,9 +248,6 @@ export class Crunch {
 
   setVisible(visible: boolean): void {
     this.visible = visible;
-    // Sin animación no hay nada que pausar: el apilado sigue, corto y sin mostrarse, aunque la
-    // portada salga de la pantalla, y al volver ya está quieto.
-    if (this.options.still) return;
     if (visible) this.wake();
     else this.pause();
   }
@@ -284,11 +281,7 @@ export class Crunch {
         piece.look
       ] as HTMLCanvasElement;
     this.layer = null;
-    // Sin animación se dibuja una sola vez, ya apilado. Si todavía se está apilando, ese dibujo
-    // llega solo, con los dibujos nuevos: uno ahora mostraría el cereal a medio caer.
-    if (this.options.still) {
-      if (this.shown) this.draw();
-    } else this.wake();
+    this.wake();
   }
 
   /**
@@ -306,7 +299,7 @@ export class Crunch {
   }
 
   private build(): void {
-    const { canvas, stage, ledges, still, room } = this.options;
+    const { canvas, stage, ledges, room } = this.options;
     const { clientWidth: w, clientHeight: h } = stage;
     this.width = w;
     this.height = h;
@@ -316,7 +309,7 @@ export class Crunch {
     const small = w < 896;
     const random = seeded(7);
     const wall = { isStatic: true, friction: 0.9 };
-    this.engine.gravity.y = still ? REST_GRAVITY : FALL_GRAVITY;
+    this.engine.gravity.y = FALL_GRAVITY;
     Composite.add(this.engine.world, [
       Bodies.rectangle(w / 2, h + 30, w * 2, 60, wall),
       Bodies.rectangle(-30, h / 2 - h, 60, h * 4, wall),
@@ -518,22 +511,8 @@ export class Crunch {
     for (const { body, loose } of this.pieces) if (loose) body.collisionFilter.mask = ALL;
   }
 
-  /** Apila sin mostrar la caída, en tandas cortas para no bloquear la página. */
-  private settle(steps = 480): void {
-    // Lo fijo del piso casi no cuesta: el lote se mide con lo que todavía se mueve.
-    const moving = Math.max(1, this.pieces.filter((p) => !p.body.isStatic).length);
-    const batch = Math.max(4, Math.round(3200 / moving));
-    for (let i = 0; i < batch; i++) this.step();
-    if (steps > batch) this.frame = requestAnimationFrame(() => this.settle(steps - batch));
-    else {
-      this.dry();
-      this.draw();
-      this.options.stage.dataset.apilado = '';
-    }
-  }
-
   private wake(): void {
-    if (this.frame || !this.visible || this.options.still) return;
+    if (this.frame || !this.visible) return;
     this.last = performance.now();
     this.frame = requestAnimationFrame(this.tick);
   }
@@ -545,8 +524,9 @@ export class Crunch {
 
   private readonly tick = (now: number): void => {
     this.frame = 0;
-    // Durante la salida manda el scroll y la física espera.
-    const physics = this.exit === 0;
+    // Durante la salida manda el scroll y la física espera, salvo en su último tramo (ver
+    // `RESUME`).
+    const physics = this.exit < RESUME;
     if (physics) {
       this.carry = Math.min(this.carry + Math.max(0, now - this.last), STEP * 3);
       while (this.carry >= STEP) {
@@ -566,20 +546,20 @@ export class Crunch {
     else if (!moving && physics) {
       this.dry();
       this.prefetch();
+      // Ya cayó todo: las pruebas lo esperan para medir el montón.
+      this.options.stage.dataset.apilado = '';
     }
   };
 
   private draw(): void {
     const { ctx, exit } = this;
-    const { canvas, still } = this.options;
-    this.shown = true;
+    const { canvas } = this.options;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     // Lo quieto está en su capa y aquí solo se copia. En la salida todo se mueve con las
     // manos, así que va pieza por pieza, en el mismo orden: lo de la capa debajo y lo que se
-    // mueve encima. Así nada cambia de capa cuando empieza. Sin animación se dibuja una sola
-    // vez: no hace falta capa.
-    if (exit === 0 && !still) {
+    // mueve encima. Así nada cambia de capa cuando empieza.
+    if (exit === 0) {
       const layer = this.updateLayer();
       if (layer) ctx.drawImage(layer.canvas, 0, layer.px);
     } else this.paint(ctx, this.stack, every);

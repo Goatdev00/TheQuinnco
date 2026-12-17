@@ -79,7 +79,7 @@ Medido con esbuild, minificado y con gzip:
 | Parte | Peso | Cuándo carga |
 |---|---|---|
 | GSAP + ScrollTrigger + SplitText + Flip | 57,5 KB | Inicial, con `defer` |
-| Lenis | 6,3 KB | Inicial, salvo movimiento reducido |
+| Lenis | 6,3 KB | Inicial, con mouse o trackpad |
 | Preact + nanostores | 7,3 KB | Inicial |
 | **Subtotal de librerías, en un solo paquete** | **70,3 KB** | |
 | Código propio, estimado | 20–25 KB | |
@@ -104,7 +104,7 @@ Ninguno carga al entrar: los loops esperan a estar cerca de la pantalla y los qu
 
 ## Movimiento
 
-- Una sola entrada, `src/motion/index.ts`. Con `gsap.matchMedia()` decide qué montar según ancho, puntero y movimiento reducido.
+- Una sola entrada, `src/motion/index.ts`. Con `gsap.matchMedia()` decide qué montar según ancho y puntero. Las animaciones van siempre, también con movimiento reducido: lo pidió la marca.
 - Lenis corre dentro del ticker de GSAP, según su guía oficial.
 - Los titulares se parten con `src/motion/split.ts`, justo antes de entrar, y al terminar vuelven a ser texto corrido.
 - Una clase `js` en `<html>` habilita los estados iniciales ocultos. Sin JS, todo se ve.
@@ -186,7 +186,7 @@ El pago en línea con Bold no es otro modo: es un medio de pago más del pedido,
 | Presupuestos | `check-budgets.mjs` | Cada push |
 | Compra completa | Playwright: agregar, cambiar, pagar, leer el enlace de WhatsApp | Cada push |
 | Sin Supabase y con Supabase caído | Playwright con la red simulada | Fase 5 |
-| Capturas 390×844 y 1440×900 | Playwright, con y sin movimiento reducido | Fin de cada fase |
+| Capturas 390×844 y 1440×900 | Playwright | Fin de cada fase |
 | Lighthouse móvil | Contra el build local | Fases 2, 3, 4 y 6 |
 
 ## Deploy

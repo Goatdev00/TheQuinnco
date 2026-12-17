@@ -24,7 +24,6 @@ for (const path of pages)
     page.on('console', (message) => {
       if (message.type() === 'error' && path !== 'no-existe/') problems.push(message.text());
     });
-    await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto(path);
     await expect(page.locator('h1:visible')).toHaveCount(1);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
@@ -350,8 +349,8 @@ test('en computador, al subir vuelve la cabecera con el color de la sección', a
 
 test('bajo el botón hay bastante cereal, sin tapar la frase', async ({ page, isMobile }) => {
   test.skip(isMobile, 'Los tamaños se ponen a mano');
-  // Con movimiento reducido el cereal aparece ya apilado, siempre igual.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
+  // Cada tamaño espera a que caiga todo, unos 6 s.
+  test.setTimeout(120_000);
   for (const [width, height] of [
     [375, 553],
     [390, 664],
@@ -361,7 +360,9 @@ test('bajo el botón hay bastante cereal, sin tapar la frase', async ({ page, is
   ] as const) {
     await page.setViewportSize({ width, height });
     await page.goto('./');
-    await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached' });
+    await page
+      .locator('[data-escena][data-apilado]')
+      .waitFor({ state: 'attached', timeout: 20_000 });
     const { text, below } = await page.evaluate(() => {
       const canvas = document.querySelector<HTMLCanvasElement>('[data-hero] canvas');
       const words = document.querySelector('[data-compra] p')?.getBoundingClientRect();
@@ -432,17 +433,23 @@ const cerealTop = (x: number) => {
   return canvas.height / scale;
 };
 
-test('con movimiento reducido, el cereal se apila aunque la página abra más abajo', async ({
-  page,
-}) => {
+test('con movimiento reducido también cae el cereal', async ({ page }) => {
+  // La marca quiere las animaciones en todos los dispositivos.
   await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto('./');
+  await expect(page.locator('html')).toHaveClass(/\bmueve\b/);
+  await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached', timeout: 20_000 });
+  expect(await page.evaluate(cerealShare, 0.5)).toBeGreaterThan(0.05);
+});
+
+test('si la página abre más abajo, el cereal cae al volver a la portada', async ({ page }) => {
   await page.goto('./#eventos');
   await page.waitForTimeout(2500);
-  // La portada quedó fuera de la pantalla mientras el cereal se apilaba.
+  // La portada quedó fuera de la pantalla: la caída espera.
   const { scroll, screen } = await page.evaluate(() => ({ scroll: scrollY, screen: innerHeight }));
   expect(scroll).toBeGreaterThan(screen);
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: 'instant' }));
-  await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached' });
+  await page.locator('[data-escena][data-apilado]').waitFor({ state: 'attached', timeout: 20_000 });
   // El montón queda abajo: en la mitad de abajo de la portada tiene que haber cereal.
   expect(await page.evaluate(cerealShare, 0.5)).toBeGreaterThan(0.05);
 });

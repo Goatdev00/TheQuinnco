@@ -14,7 +14,7 @@ const COPY = [
   { count: '2 scoops: 30\u00a0g, una porción.', action: 'Vaciar y repetir' },
 ] as const;
 
-export function scoopScene(section: HTMLElement, still: boolean): void {
+export function scoopScene(section: HTMLElement): void {
   const button = section.querySelector<HTMLButtonElement>('[data-servir-boton]');
   const note = section.querySelector<HTMLElement>('[data-cuenta]');
   const heap = section.querySelector<HTMLElement>('[data-monton]');
@@ -77,11 +77,6 @@ export function scoopScene(section: HTMLElement, still: boolean): void {
     if (busy) return;
     level = (level + 1) % LEVELS.length;
     const target = LEVELS[level] ?? LEVELS[0];
-    if (still) {
-      gsap.set(heap, target);
-      say();
-      return;
-    }
     busy = true;
     const timeline = gsap.timeline({ onComplete: () => (busy = false) });
     if (level === 0) {
