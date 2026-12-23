@@ -53,7 +53,8 @@ Medida sobre las fotos, no elegida de una carta.
 | **Canela** | `#966859` | Fondo plano de las fotos café | "En casa" |
 | **Vainilla** | `#ECECD4` | Camiseta de Aleja | Superficie clara: tienda, preguntas, checkout |
 | **Germen** | `#986435` | Anillo de la quinoa en el macro | Solo piezas dibujadas, nunca texto. Hoy sin uso |
-| **Sello** | `#2A272E` | Octágono del empaque | Solo el sello |
+
+El sello frontal no usa la paleta: es la imagen que mandó la marca, con «Minsalud» (`src/components/Sello.astro`).
 
 Contraste WCAG calculado:
 

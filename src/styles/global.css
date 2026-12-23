@@ -7,7 +7,6 @@
   --canela: #966859;
   --vainilla: #ececd4;
   --germen: #986435;
-  --sello: #2a272e;
 
   --fondo: var(--mostaza);
   --tinta: var(--cacao);
@@ -293,26 +292,12 @@
     white-space: nowrap;
   }
 
-  /* Octágono del empaque */
+  /* Sello frontal del empaque: la imagen que mandó la marca (ver Sello.astro). */
   .sello {
-    display: inline-grid;
-    place-items: center;
     width: 6.5rem;
+    height: auto;
     aspect-ratio: 1;
     flex: none;
-    padding: 0.5rem;
-    background: var(--sello);
-    color: #fff;
-    clip-path: polygon(29% 0, 71% 0, 100% 29%, 100% 71%, 71% 100%, 29% 100%, 0 71%, 0 29%);
-    font-weight: 800;
-    font-size: 0.8125rem;
-    line-height: 1.1;
-    text-align: center;
-    text-transform: uppercase;
-  }
-
-  .sello > span {
-    font-size: 0.72rem;
   }
 
   .media-control {

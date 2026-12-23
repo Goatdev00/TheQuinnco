@@ -1,7 +1,16 @@
 ---
-/** Reproduce el aviso frontal del empaque. No es decoración: se muestra siempre. */
+/**
+ * El sello frontal del empaque, tal como lo mandó la marca (`Contenido/sello edulc.png`,
+ * recortado a su borde). No es decoración: se muestra siempre.
+ */
+import { Image } from 'astro:assets';
+import sello from '@/assets/img/sello-edulcorantes.png';
 ---
 
-<span class="sello" role="img" aria-label="Sello frontal: contiene edulcorantes">
-  <span aria-hidden="true">Contiene edulco&shy;rantes</span>
-</span>
+<Image
+  class="sello"
+  src={sello}
+  alt="Sello frontal: contiene edulcorantes. Minsalud"
+  widths={[104, 208, 312]}
+  sizes="6.5rem"
+/>
